@@ -25,6 +25,10 @@
     {
       "file": "0004_capability_check_carry.sql",
       "sha256": "00b6d4195ab03f33bb23ed3ebe5c04a2299591fc4f5b82ed18f541c7d00599bb"
+    },
+    {
+      "file": "0005_drop_historical_gate_evidence.sql",
+      "sha256": "01ec01faa18114cda32b63bd22b43a44c37a67d52ff34430daa313cf143b5205"
     }
   ],
   "strategies": {

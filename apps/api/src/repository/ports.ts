@@ -27,8 +27,6 @@ import type {
   EvaluatorSuiteManifest,
   ExceptionDetail,
   FeedbackSyncJob,
-  GateCheck,
-  GateCheckDetail,
   GateRunJob,
   GoldenSetEntry,
   GoldenSetHealthSummary,
@@ -100,7 +98,6 @@ import type {
   CreateDatasetInputDb,
   CreateDatasetRevisionDbInput,
   CreateEvalRunInputDb,
-  CreateGateCheckInputDb,
   CreateImportJobInput,
   CreateImportedCaseEvalRunInputDb,
   CreateReviewQueueInputDb,
@@ -261,8 +258,7 @@ export interface GoldenEvidenceRepositoryPort {
   getCaseDetail(projectId: string, caseId: string, skillVersionId?: string | undefined, criterionVersionId?: string | undefined, judgeRunId?: string | undefined): Promise<ExceptionDetail | null>;
   promoteExceptionToGoldenSet(input: PromoteExceptionToGoldenSetInput): Promise<GoldenSetEntry>;
   retireGoldenSetEntry(input: RetireGoldenSetEntryInput): Promise<void>;
-  // Golden traces (keyed by caseId) supply the input half of each derived
-  // candidate case used by the historical gate-evidence compatibility path.
+  // Golden traces keyed by caseId, so machine readers can rebuild golden inputs.
   getGoldenSetTraces(projectId: string, criterionVersionId?: string | undefined): Promise<Map<string, Trace>>;
 }
 
@@ -559,12 +555,4 @@ export interface RunComparisonRepositoryPort {
   createRunComparison(input: CreateRunComparisonInputDb): Promise<RunComparison>;
   getRunComparison(projectId: string, runComparisonId: string): Promise<RunComparison | null>;
   listRunComparisons(projectId: string, opts?: { limit?: number | undefined }): Promise<RunComparison[]>;
-}
-
-export interface HistoricalGateEvidenceRepositoryPort {
-  // CURRENT compatibility ledger for deprecated product-gate evidence. Rubrist
-  // preserves these historical artifacts but does not decide releases.
-  createGateCheck(input: CreateGateCheckInputDb): Promise<GateCheckDetail>;
-  getGateCheckDetail(projectId: string, gateCheckId: string): Promise<GateCheckDetail | null>;
-  listGateChecks(projectId: string, opts?: { limit?: number | undefined }): Promise<GateCheck[]>;
 }

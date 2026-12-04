@@ -87,8 +87,7 @@ const EXPECTED_PORT_METHODS = {
     "listAssessmentReceiptArtifacts", "compareAssessmentReceiptCopy",
     "createAssessmentReceiptCorrection"
   ],
-  RunComparisonRepositoryPort: ["createRunComparison", "getRunComparison", "listRunComparisons"],
-  HistoricalGateEvidenceRepositoryPort: ["createGateCheck", "getGateCheckDetail", "listGateChecks"]
+  RunComparisonRepositoryPort: ["createRunComparison", "getRunComparison", "listRunComparisons"]
 } as const;
 
 function loadRepositoryTypes(): {

@@ -174,9 +174,6 @@ Milestone 4 specialist/invariant inventory.
 | `createRunComparison` | [suite-commands.ts](../../apps/api/src/storage/sqlite/suite-commands.ts) | [sqlite-suites.test.ts](../../apps/api/test/sqlite-suites.test.ts), [sqlite-dataset-revisions.test.ts](../../apps/api/test/sqlite-dataset-revisions.test.ts) |
 | `getRunComparison` | [suite-commands.ts](../../apps/api/src/storage/sqlite/suite-commands.ts) | [sqlite-suites.test.ts](../../apps/api/test/sqlite-suites.test.ts), [sqlite-dataset-revisions.test.ts](../../apps/api/test/sqlite-dataset-revisions.test.ts) |
 | `listRunComparisons` | [suite-commands.ts](../../apps/api/src/storage/sqlite/suite-commands.ts) | [sqlite-suites.test.ts](../../apps/api/test/sqlite-suites.test.ts) |
-| `createGateCheck` | [historical-gate-commands.ts](../../apps/api/src/storage/sqlite/historical-gate-commands.ts) | [sqlite-projects.test.ts](../../apps/api/test/sqlite-projects.test.ts) |
-| `getGateCheckDetail` | [historical-gate-commands.ts](../../apps/api/src/storage/sqlite/historical-gate-commands.ts) | [sqlite-projects.test.ts](../../apps/api/test/sqlite-projects.test.ts) |
-| `listGateChecks` | [historical-gate-commands.ts](../../apps/api/src/storage/sqlite/historical-gate-commands.ts) | [sqlite-projects.test.ts](../../apps/api/test/sqlite-projects.test.ts) |
 
 ## Additional storage and scheduled work
 

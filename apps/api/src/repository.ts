@@ -14,8 +14,7 @@ import type {
   JudgeCredentialRepositoryPort,
   EvalRunRepositoryPort,
   AssessmentReceiptRepositoryPort,
-  RunComparisonRepositoryPort,
-  HistoricalGateEvidenceRepositoryPort
+  RunComparisonRepositoryPort
 } from "./repository/ports.js";
 
 export * from "./repository/contracts.js";
@@ -40,5 +39,4 @@ export interface RubristRepository extends
   JudgeCredentialRepositoryPort,
   EvalRunRepositoryPort,
   AssessmentReceiptRepositoryPort,
-  RunComparisonRepositoryPort,
-  HistoricalGateEvidenceRepositoryPort {}
+  RunComparisonRepositoryPort {}

@@ -24,8 +24,13 @@ run("clean-install database baseline", () => {
         },
         { id: "0002_review_queue_evidence_pins", checksum: expect.stringMatching(/^[a-f0-9]{64}$/) },
         { id: "0003_evaluator_authorship", checksum: expect.stringMatching(/^[a-f0-9]{64}$/) },
-        { id: "0004_capability_check_carry", checksum: expect.stringMatching(/^[a-f0-9]{64}$/) }
+        { id: "0004_capability_check_carry", checksum: expect.stringMatching(/^[a-f0-9]{64}$/) },
+        { id: "0005_drop_historical_gate_evidence", checksum: expect.stringMatching(/^[a-f0-9]{64}$/) }
       ]);
+      const gateTables = await pool.query(
+        "select table_name from information_schema.tables where table_name in ('gate_checks', 'gate_check_items')",
+      );
+      expect(gateTables.rows).toEqual([]);
     } finally {
       await cleanup();
     }
@@ -109,6 +114,7 @@ run("clean-install database baseline", () => {
         { id: "0002_review_queue_evidence_pins" },
         { id: "0003_evaluator_authorship" },
         { id: "0004_capability_check_carry" },
+        { id: "0005_drop_historical_gate_evidence" },
         { id: "0055_evaluator_lifecycle" },
       ]);
     } finally {

@@ -316,20 +316,6 @@ exports[`repository ports > partition the complete facade into exact, disjoint m
       "signature": "getGoldenSetTraces(projectId: string, criterionVersionId?: string | undefined): Promise<Map<string, Trace>>;",
     },
   ],
-  "HistoricalGateEvidenceRepositoryPort": [
-    {
-      "kind": "MethodSignature",
-      "signature": "createGateCheck(input: CreateGateCheckInputDb): Promise<GateCheckDetail>;",
-    },
-    {
-      "kind": "MethodSignature",
-      "signature": "getGateCheckDetail(projectId: string, gateCheckId: string): Promise<GateCheckDetail | null>;",
-    },
-    {
-      "kind": "MethodSignature",
-      "signature": "listGateChecks(projectId: string, opts?: { limit?: number | undefined; }): Promise<GateCheck[]>;",
-    },
-  ],
   "IntegrationRepositoryPort": [
     {
       "kind": "MethodSignature",

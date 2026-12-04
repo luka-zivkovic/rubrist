@@ -11,7 +11,8 @@ scheduled work to native implementations and backend tests.
 ## Implemented behavior
 
 - Atomic collection imports, immutable revisions and exposures; exact-byte suite
-  manifests, run comparisons and retained historical gate evidence.
+  manifests, run comparisons and retained historical gate evidence (removed on
+  2026-12-04 by SQLite migration 0069).
 - Human/imported verdicts, legacy review queues, pinned reviewer submissions,
   legacy adjudicated verdict storage, account anonymization and stable paginated
   convergence.

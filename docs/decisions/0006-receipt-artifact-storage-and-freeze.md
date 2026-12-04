@@ -81,6 +81,24 @@ the Dailies report/config v4 migration. In Batch 2 the deprecated write paths
 will return `410 Gone`; historical gate reads remain available. Rubrist's
 evaluator-version `regression_gate` is not part of this removal.
 
+### Amendment — 2026-12-04: historical gate reads removed
+
+This amendment supersedes "historical gate reads remain available" above.
+Nothing wrote gate evidence once the write paths returned `410 Gone`: no
+route, worker, or tool called the gate-check write. The product audit of
+2026-11-16 cut the unwritten history, so its reads are removed:
+
+- `GET /api/gate-checks`, `GET /api/gate-checks/:gateCheckId`, and
+  `GET /api/v1/gate-checks/:gateCheckId` no longer exist;
+- the PostgreSQL, SQLite, and in-memory gate-check storage is removed, and
+  forward migrations drop the `gate_checks` and `gate_check_items` tables; and
+- the shared `GateCheck*` contracts and `deriveGateCheckDecision` are removed.
+
+`POST /api/v1/gate-checks` still returns `410 Gone` to guide old callers.
+The `product_gate` run trigger and `gate_candidate` case type stay, because
+existing eval runs and cases may carry them. Assessment receipts and their
+corrections are unaffected.
+
 ## Consequences
 
 - Receipt v1's wire schema and canonicalization remain unchanged.

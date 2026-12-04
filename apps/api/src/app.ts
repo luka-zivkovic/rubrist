@@ -1001,23 +1001,6 @@ export function createApp(repository: RubristRepository = new DemoRepository(), 
     ...(options.queue ? { queue: options.queue } : {})
   });
 
-  // Session-authed read side of the product deploy gate (submission is the
-  // API-keyed /api/v1/gate-checks — CI owns writes; the app reads history).
-  app.get("/api/gate-checks", async (c) => {
-    const parsed = z.object({ limit: z.coerce.number().int().positive().max(100).default(50) })
-      .safeParse({ limit: c.req.query("limit") ?? undefined });
-    if (!parsed.success) {
-      return c.json({ error: "Invalid gate check query", details: z.treeifyError(parsed.error) }, 400);
-    }
-    return c.json({ gateChecks: await repository.listGateChecks(c.get("projectId"), { limit: parsed.data.limit }) });
-  });
-
-  app.get("/api/gate-checks/:gateCheckId", async (c) => {
-    const detail = await repository.getGateCheckDetail(c.get("projectId"), c.req.param("gateCheckId"));
-    if (!detail) return c.json({ error: "Gate check not found" }, 404);
-    return c.json(detail);
-  });
-
   registerIntegrationAdministrationRoutes(app, {
     repository,
     requestServices,

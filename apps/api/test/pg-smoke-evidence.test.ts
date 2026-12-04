@@ -293,7 +293,7 @@ runPgSmoke("PgRepository smoke", () => {
     }
   });
 
-  it("product deploy gate: gate check rows persist, join the eval run, and derive passed/blocked/error", async () => {
+  it("reads golden traces back and fails a run whose every item failed", async () => {
     const { pool, cleanup } = await openPostgresTestDatabase("pg_smoke");
     try {
       await runMigrations(pool);
@@ -302,10 +302,8 @@ runPgSmoke("PgRepository smoke", () => {
       await pool.query(`insert into projects (id, organization_id, name, trace_provider) values ('proj_test', 'org_test', 'Test Project', 'manual')`);
       await seedSkill(pool);
 
-      // Golden case + its trace; the derived candidate case pairs this
-      // trace's input with the candidate output.
       const golden = await repo.importTrace("proj_test", "manual", {
-        sourceTraceId: "gate_golden_trace",
+        sourceTraceId: "golden_trace",
         input: { question: "Refund policy?" },
         output: { answer: "30 days." },
         metadata: {}
@@ -314,139 +312,33 @@ runPgSmoke("PgRepository smoke", () => {
         `insert into golden_set_entries
          (id, project_id, case_id, trace_id, agreed_label, reason, promoted_by, source_skill_version_id,
           criterion_version_id)
-         values ('gold_gate', 'proj_test', $1, 'gate_golden_trace', 'pass', 'Agreed good.', 'Smoke Reviewer', 'skillv_test',
+         values ('gold_smoke', 'proj_test', $1, 'golden_trace', 'pass', 'Agreed good.', 'Smoke Reviewer', 'skillv_test',
                  'criterionv_test')`,
         [golden.caseId]
       );
       const goldenTraces = await repo.getGoldenSetTraces("proj_test");
       expect(goldenTraces.get(golden.caseId)?.input).toMatchObject({ question: "Refund policy?" });
 
-      // Deprecated gate reads remain deterministic for explicitly synthetic
-      // cases, but the blank-slate schema no longer admits the historical
-      // gate-candidate ingestion sentinel.
-      const candidate = { caseId: "case_gate_candidate" };
-      await pool.query(
-        `insert into raw_traces
-           (id,project_id,source_trace_id,raw_payload,normalization_version)
-         values ('raw_gate_candidate','proj_test','gate_candidate_trace',$1,'gate-candidate-v1')`,
-        [JSON.stringify({
-          input: goldenTraces.get(golden.caseId)!.input,
-          output: { answer: "30 days, per policy." },
-          metadata: { goldenCaseId: golden.caseId }
-        })]
-      );
-      await pool.query(
-        `insert into cases
-           (id,project_id,raw_trace_id,case_type,normalized_payload,ingestion_purpose)
-         values ($1,'proj_test','raw_gate_candidate','manual',$2,'trace_test_synthetic')`,
-        [candidate.caseId, JSON.stringify({
-          input: goldenTraces.get(golden.caseId)!.input,
-          output: { answer: "30 days, per policy." },
-          metadata: { goldenCaseId: golden.caseId }
-        })]
-      );
-      const candidateType = await pool.query(`select case_type from cases where id = $1`, [candidate.caseId]);
-      expect(candidateType.rows[0]?.case_type).toBe("manual");
-
-      // The deprecated read model still derives state from its eval-run rows.
-      const evalRun = await repo.createEvalRun({
+      const run = await repo.createEvalRun({
         projectId: "proj_test",
         skillVersionId: "skillv_test",
-        trigger: "product_gate",
-        items: [{ caseId: candidate.caseId, expectedLabel: "pass" }]
-      });
-      const check = await repo.createGateCheck({
-        projectId: "proj_test",
-        skillVersionId: "skillv_test",
-        evalRunId: evalRun.id,
-        label: "deploy abc123",
-        metadata: { sha: "abc123" },
-        maxDisagreements: 0,
-        items: [{
-          goldenEntryId: "gold_gate",
-          goldenCaseId: golden.caseId,
-          caseKey: "gate_golden_trace",
-          candidateCaseId: candidate.caseId,
-          expectedLabel: "pass"
-        }]
-      });
-      expect(check.status).toBe("pending");
-      expect(check.items[0]).toMatchObject({
-        caseKey: "gate_golden_trace",
-        expectedLabel: "pass",
-        status: "pending",
-        judgedLabel: null
-      });
-
-      // Completing the underlying eval-run item flips the derived decision —
-      // no gate-side write happens at all.
-      await pool.query(`insert into verdicts (id, project_id, case_id, source, verdict_kind, payload)
-                        values ('v_gate', 'proj_test', $1, 'llm_judge', 'binary', '{"kind":"binary","pass":true,"rationale":"good"}')`,
-                       [candidate.caseId]);
-      await repo.completeEvalRunItem({
-        projectId: "proj_test",
-        evalRunId: evalRun.id,
-        evalRunItemId: evalRun.items[0]!.id,
-        verdictId: "v_gate",
-        resultLabel: "pass",
-        latencyMs: 5
-      });
-      const passed = await repo.getGateCheckDetail("proj_test", check.id);
-      expect(passed).toMatchObject({
-        status: "passed",
-        disagreements: 0,
-        judgedCandidates: 1,
-        erroredCandidates: 0,
-        label: "deploy abc123",
-        metadata: { sha: "abc123" }
-      });
-      expect(passed?.items[0]).toMatchObject({ status: "completed", judgedLabel: "pass", agreement: true });
-      expect(passed?.finishedAt).not.toBeNull();
-
-      // A failed item derives 'error' — never 'passed' (locked invariant).
-      const errRun = await repo.createEvalRun({
-        projectId: "proj_test",
-        skillVersionId: "skillv_test",
-        trigger: "product_gate",
-        items: [{ caseId: candidate.caseId, expectedLabel: "pass" }]
-      });
-      const errCheck = await repo.createGateCheck({
-        projectId: "proj_test",
-        skillVersionId: "skillv_test",
-        evalRunId: errRun.id,
-        maxDisagreements: 0,
-        items: [{
-          goldenEntryId: "gold_gate",
-          goldenCaseId: golden.caseId,
-          caseKey: "gate_golden_trace",
-          candidateCaseId: candidate.caseId,
-          expectedLabel: "pass"
-        }]
+        trigger: "manual",
+        items: [{ caseId: golden.caseId, expectedLabel: "pass" }]
       });
       await repo.failEvalRunItem({
         failure: { state: "failure", failureKind: "provider_timeout", observed: { model: null, requestId: null, responseId: null, systemFingerprint: null, upstreamProvider: null, thinkingReturned: null, reasoningTokens: null } },
         projectId: "proj_test",
-        evalRunId: errRun.id,
-        evalRunItemId: errRun.items[0]!.id,
+        evalRunId: run.id,
+        evalRunItemId: run.items[0]!.id,
         error: "provider unavailable"
       });
-      const errored = await repo.getGateCheckDetail("proj_test", errCheck.id);
-      expect(errored?.status).toBe("error");
-      expect(errored?.items[0]).toMatchObject({ status: "failed", error: "provider unavailable" });
       // Issue #152: with every item failed and NOTHING judged the run itself
       // is terminal 'failed' with the first item error surfaced — never a
       // forever-'running' poll target.
-      const erroredRun = await repo.getEvalRun("proj_test", errRun.id);
-      expect(erroredRun?.status).toBe("failed");
-      expect(erroredRun?.error).toBe("provider unavailable");
-      expect(erroredRun?.finishedAt).not.toBeNull();
-
-      // List derives per-row statuses via the eval-run join, newest first.
-      const listed = await repo.listGateChecks("proj_test");
-      expect(listed.map((row) => row.status)).toEqual(["error", "passed"]);
-      // Cross-project scoping: nothing leaks to another project id.
-      expect(await repo.getGateCheckDetail("proj_other", check.id)).toBeNull();
-      expect(await repo.listGateChecks("proj_other")).toEqual([]);
+      const failedRun = await repo.getEvalRun("proj_test", run.id);
+      expect(failedRun?.status).toBe("failed");
+      expect(failedRun?.error).toBe("provider unavailable");
+      expect(failedRun?.finishedAt).not.toBeNull();
     } finally {
       await cleanup();
     }

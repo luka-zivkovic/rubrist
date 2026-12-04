@@ -62,8 +62,7 @@ const EXPECTED_STORE_FIELDS = [
   "skillVersionCriteria",
   "onboardingCheckRequests",
   "criterionSkills",
-  "judgeProviderKeys",
-  "gateChecks"
+  "judgeProviderKeys"
 ] as const;
 
 const EXPECTED_COMPOSITION_FIELDS = [
@@ -73,7 +72,6 @@ const EXPECTED_COMPOSITION_FIELDS = [
   "datasetRepository",
   "evaluationRepository",
   "goldenEvidenceRepository",
-  "historicalGateEvidenceRepository",
   "integrationRepository",
   "judgeFeedbackRepository",
   "projectRepository",
@@ -575,10 +573,6 @@ describe("DemoRepository shared store", () => {
       sourceFile("../src/repository/demo-golden.ts"),
       "DemoGoldenEvidenceRepository"
     );
-    const historicalGateEvidenceRepository = classDeclaration(
-      sourceFile("../src/repository/demo-historical-gates.ts"),
-      "DemoHistoricalGateEvidenceRepository"
-    );
     const integrationRepository = classDeclaration(
       sourceFile("../src/repository/demo-integrations.ts"),
       "DemoIntegrationRepository"
@@ -639,7 +633,6 @@ describe("DemoRepository shared store", () => {
       datasetRepository,
       evaluationRepository,
       goldenEvidenceRepository,
-      historicalGateEvidenceRepository,
       integrationRepository,
       judgeFeedbackRepository,
       projectRepository,
@@ -664,7 +657,6 @@ describe("DemoRepository shared store", () => {
       'repository/demo-evaluation.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
       'repository/demo-feedback.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
       'repository/demo-golden.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
-      'repository/demo-historical-gates.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
       'repository/demo-integrations.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
       'repository/demo-projects.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
       'repository/demo-repository.ts:static-import:import { DemoRepositoryStore } from "./demo-store.js";',
@@ -683,7 +675,6 @@ describe("DemoRepository shared store", () => {
       'repository/demo-evaluation.ts:ImportDeclaration:"./demo-store.js"',
       'repository/demo-feedback.ts:ImportDeclaration:"./demo-store.js"',
       'repository/demo-golden.ts:ImportDeclaration:"./demo-store.js"',
-      'repository/demo-historical-gates.ts:ImportDeclaration:"./demo-store.js"',
       'repository/demo-integrations.ts:ImportDeclaration:"./demo-store.js"',
       'repository/demo-projects.ts:ImportDeclaration:"./demo-store.js"',
       'repository/demo-repository.ts:ImportDeclaration:"./demo-store.js"',
@@ -721,8 +712,6 @@ describe("DemoRepository shared store", () => {
       "repository/demo-feedback.ts:TypeReference:DemoRepositoryStore",
       "repository/demo-golden.ts:ImportSpecifier:DemoRepositoryStore",
       "repository/demo-golden.ts:TypeReference:DemoRepositoryStore",
-      "repository/demo-historical-gates.ts:ImportSpecifier:DemoRepositoryStore",
-      "repository/demo-historical-gates.ts:TypeReference:DemoRepositoryStore",
       "repository/demo-integrations.ts:ImportSpecifier:DemoRepositoryStore",
       "repository/demo-integrations.ts:TypeReference:DemoRepositoryStore",
       "repository/demo-projects.ts:ImportSpecifier:DemoRepositoryStore",
@@ -752,7 +741,6 @@ describe("DemoRepository shared store", () => {
       "repository/demo-evaluation.ts",
       "repository/demo-feedback.ts",
       "repository/demo-golden.ts",
-      "repository/demo-historical-gates.ts",
       "repository/demo-integrations.ts",
       "repository/demo-projects.ts",
       "repository/demo-repository.ts",
@@ -831,7 +819,6 @@ describe("DemoRepository shared store", () => {
       'repository/demo-evaluation.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
       'repository/demo-feedback.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
       'repository/demo-golden.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
-      'repository/demo-historical-gates.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
       'repository/demo-integrations.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
       'repository/demo-projects.ts:static-import:import type { DemoRepositoryStore } from "./demo-store.js";',
       'repository/demo-repository.ts:dynamic-loader:import("./demo-store.js")',
@@ -859,7 +846,6 @@ describe("DemoRepository shared store", () => {
       'repository/demo-evaluation.ts:ImportDeclaration:"./demo-store.js"',
       'repository/demo-feedback.ts:ImportDeclaration:"./demo-store.js"',
       'repository/demo-golden.ts:ImportDeclaration:"./demo-store.js"',
-      'repository/demo-historical-gates.ts:ImportDeclaration:"./demo-store.js"',
       'repository/demo-integrations.ts:ImportDeclaration:"./demo-store.js"',
       'repository/demo-projects.ts:ImportDeclaration:"./demo-store.js"',
       'repository/demo-repository.ts:CallExpression:"./demo-store.js"',

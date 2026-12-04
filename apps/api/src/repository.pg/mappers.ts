@@ -18,8 +18,6 @@ import type {
   EvalRunTrigger,
   EvaluatorSuite,
   ExceptionCase,
-  GateCheck,
-  GateCheckItem,
   GoldenSetEntry,
   ImportJobRecord,
   ImportJobStatus,
@@ -44,7 +42,6 @@ import type {
 } from "@rubrist/shared";
 import {
   ApiKeyCapabilitySchema,
-  deriveGateCheckDecision,
   EvaluatorFailureKindSchema,
   IronsideConnectionTestResultSchema,
   LangfuseConnectionTestResultSchema,
@@ -632,60 +629,6 @@ export function rowToEvalRunItem(row: Record<string, unknown>): EvalRunItem {
     observed: row.observed == null ? null : ObservedCallSchema.parse(parseJson(row.observed)),
     createdAt: toIso(row.created_at),
     finishedAt: row.finished_at ? toIso(row.finished_at) : null
-  };
-}
-
-// Eval-run counter columns a gate-check projection needs, aliased so they
-// can't collide with gate_checks' own columns (both tables have created_at).
-export const GATE_CHECK_RUN_COLUMNS =
-  `er.status as run_status, er.total_items as run_total_items,
-   er.completed_items as run_completed_items, er.failed_items as run_failed_items,
-   er.agreed_items as run_agreed_items, er.finished_at as run_finished_at`;
-
-export function rowToGateCheck(row: Record<string, unknown>): GateCheck {
-  const maxDisagreements = Number(row.max_disagreements);
-  const decision = deriveGateCheckDecision({
-    runStatus: String(row.run_status) as EvalRunStatus,
-    totalItems: Number(row.run_total_items),
-    completedItems: Number(row.run_completed_items),
-    failedItems: Number(row.run_failed_items),
-    agreedItems: Number(row.run_agreed_items),
-    maxDisagreements
-  });
-  return {
-    id: String(row.id),
-    projectId: String(row.project_id),
-    skillVersionId: String(row.skill_version_id),
-    evalRunId: String(row.eval_run_id),
-    label: row.label === null || row.label === undefined ? null : String(row.label),
-    metadata: (parseJson(row.metadata) ?? {}) as Record<string, unknown>,
-    maxDisagreements,
-    status: decision.status,
-    totalCandidates: Number(row.run_total_items),
-    judgedCandidates: Number(row.run_completed_items),
-    erroredCandidates: Number(row.run_failed_items),
-    disagreements: decision.disagreements,
-    createdAt: toIso(row.created_at),
-    finishedAt: row.run_finished_at ? toIso(row.run_finished_at) : null
-  };
-}
-
-export function rowToGateCheckItem(row: Record<string, unknown>): GateCheckItem {
-  const evalStatus = row.eval_status === null || row.eval_status === undefined ? null : String(row.eval_status);
-  return {
-    id: String(row.id),
-    gateCheckId: String(row.gate_check_id),
-    goldenEntryId: String(row.golden_entry_id),
-    goldenCaseId: String(row.golden_case_id),
-    caseKey: String(row.case_key),
-    candidateCaseId: String(row.candidate_case_id),
-    expectedLabel: String(row.expected_label) as "pass" | "fail",
-    status: evalStatus === "completed" ? "completed" : evalStatus === "failed" ? "failed" : "pending",
-    judgedLabel: row.result_label === null || row.result_label === undefined ? null : String(row.result_label),
-    agreement: row.agreement === null || row.agreement === undefined ? null : Boolean(row.agreement),
-    cached: Boolean(row.cached),
-    error: row.eval_error === null || row.eval_error === undefined ? null : String(row.eval_error),
-    createdAt: toIso(row.created_at)
   };
 }
 

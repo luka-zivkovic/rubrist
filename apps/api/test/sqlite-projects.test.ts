@@ -72,15 +72,29 @@ it('prunes ordinary traffic atomically while protecting golden, revision, review
  expect(f.db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
 });
 
-it('persists historical compatibility records against exact evaluation and golden references',async()=>{
- const f=await fixture(),golden=await f.r.promoteExceptionToGoldenSet({projectId:f.projectId,caseId:f.trace.caseId,skillVersionId:f.versionId,agreedLabel:'fail',reason:'Reviewed'});
- const candidate=await f.r.importTrace(f.projectId,'manual',{input:'candidate',output:'y',metadata:{}},{ingestionPurpose:'judge_api'});
- const run=await f.r.createEvalRun({projectId:f.projectId,skillVersionId:f.versionId,trigger:'manual',items:[{caseId:candidate.caseId,expectedLabel:'fail'}]});
- const input={projectId:f.projectId,skillVersionId:f.versionId,evalRunId:run.id,label:'Historical import',maxDisagreements:0,items:[{goldenEntryId:golden.id,goldenCaseId:f.trace.caseId,candidateCaseId:candidate.caseId,caseKey:'synthetic',expectedLabel:'fail' as const}]};
- const history=await f.r.createGateCheck(input);expect(history).toMatchObject({evalRunId:run.id,totalCandidates:1,items:[{candidateCaseId:candidate.caseId,status:'pending'}]});
- expect(await f.r.getGateCheckDetail(f.projectId,history.id)).toEqual(history);expect(await f.r.getGateCheckDetail('other',history.id)).toBeNull();expect(await f.r.listGateChecks(f.projectId)).toHaveLength(1);
- await expect(f.r.createGateCheck({...input,items:[{...input.items[0]!,candidateCaseId:f.trace.caseId}]})).rejects.toThrow(/binding/);expect(await f.r.listGateChecks(f.projectId)).toHaveLength(1);
- await f.r.deleteProject(f.projectId,{confirmProjectName:'Default Project'});expect(f.db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+it('drops populated historical gate evidence on upgrade and keeps its eval run, cases and golden entry',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'rubrist-gate-drop-')),migrations=join(dir,'migrations'),path=join(dir,'db.sqlite');mkdirSync(migrations);cleanup.push(()=>rmSync(dir,{recursive:true,force:true}));
+ const source=fileURLToPath(new URL('../../../packages/db/sqlite-migrations/',import.meta.url));
+ for(const file of readdirSync(source).filter(f=>f.endsWith('.sql')&&f<'0069'))copyFileSync(join(source,file),join(migrations,file));
+ let db=openSqlite(path);cleanup.push(()=>{if(db.isOpen)db.close();});
+ migrateSqlite(db,migrations);const commands=sqliteCommands(db);
+ db.exec("INSERT INTO organizations VALUES('org','Upgrade','2020-01-01T00:00:00.000Z');INSERT INTO projects(id,organization_id,name,created_at,updated_at) VALUES('project','org','Upgrade','2020-01-01T00:00:00.000Z','2020-01-01T00:00:00.000Z')");
+ const versionId=commands.createCriterion('project',definition,{}).evaluator.currentVersion.id;
+ const golden=commands.importTrace('project','manual',{input:'x',output:'y',metadata:{}},{ingestionPurpose:'judge_api'});
+ commands.recordJudgeRun({projectId:'project',caseId:golden.caseId,skillVersionId:versionId,verdict:{label:'fail',score:0.1,confidence:0.9,reason:'Synthetic failure'}});
+ const entry=commands.promoteExceptionToGoldenSet({projectId:'project',caseId:golden.caseId,skillVersionId:versionId,agreedLabel:'fail',reason:'Reviewed'});
+ const candidate=commands.importTrace('project','manual',{input:'candidate',output:'y',metadata:{}},{ingestionPurpose:'judge_api'});
+ const run=commands.createEvalRun({projectId:'project',skillVersionId:versionId,trigger:'manual',items:[{caseId:candidate.caseId,expectedLabel:'fail'}]});
+ const stamp='2020-01-02T00:00:00.000Z';
+ db.prepare('INSERT INTO gate_checks VALUES(?,?,?,?,?,?,?,?,?)').run('gate_old','project',versionId,run.id,'Historical import','{}',0,null,stamp);
+ db.prepare('INSERT INTO gate_check_items VALUES(?,?,?,?,?,?,?,?,?)').run('gati_old','gate_old','project',entry.id,golden.caseId,candidate.caseId,'synthetic','fail',stamp);
+ db.close();
+ db=openSqlite(path);migrateSqlite(db);
+ expect(db.prepare("SELECT name FROM sqlite_schema WHERE name IN ('gate_checks','gate_check_items','gate_checks_project_time','historical_gate_run_binding','historical_gate_item_binding')").all()).toEqual([]);
+ expect(db.prepare('SELECT id FROM eval_runs WHERE id=?').all(run.id)).toHaveLength(1);
+ expect(db.prepare('SELECT id FROM cases WHERE id IN (?,?)').all(golden.caseId,candidate.caseId)).toHaveLength(2);
+ expect(db.prepare('SELECT id FROM golden_set_entries WHERE id=?').all(entry.id)).toHaveLength(1);
+ expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);expect(db.prepare('PRAGMA integrity_check').get()?.integrity_check).toBe('ok');
 });
 
 it('isolates API keys and encrypted provider credentials and applies revocation immediately',async()=>{

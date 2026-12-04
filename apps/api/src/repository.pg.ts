@@ -75,8 +75,6 @@ import type {
   UpdateProjectSettingsInput,
   VerdictRecord,
   GateRunJob,
-  GateCheck,
-  GateCheckDetail,
   JudgeCardAuditEntry,
   TraceTestDetail,
   TraceTestSummary,
@@ -110,7 +108,6 @@ import {
   type CreateConvergenceEvalRunInputDb,
   type CreateImportedCaseEvalRunInputDb,
   type CreateEvalRunInputDb,
-  type CreateGateCheckInputDb,
   type CreateImportJobInput,
   type CreateRunComparisonInputDb,
   type CreateReviewQueueInputDb,
@@ -159,7 +156,6 @@ import { PgCriterionSuiteRepository } from "./repository.pg/criterion-suite-repo
 import { PgDatasetRepository } from "./repository.pg/dataset-repository.js";
 import { PgEvalRunRepository } from "./repository.pg/eval-run-repository.js";
 import { PgGoldenEvidenceRepository } from "./repository.pg/golden-evidence-repository.js";
-import { PgHistoricalGateEvidenceRepository } from "./repository.pg/historical-gate-evidence-repository.js";
 import { PgIntegrationRepository } from "./repository.pg/integration-repository.js";
 import { PgJudgeCredentialRepository } from "./repository.pg/judge-credential-repository.js";
 import { PgJudgeFeedbackRepository } from "./repository.pg/judge-feedback-repository.js";
@@ -182,7 +178,6 @@ export class PgRepository implements RubristRepository {
   private readonly datasetRepository: PgDatasetRepository;
   private readonly evalRunRepository: PgEvalRunRepository;
   private readonly goldenEvidenceRepository: PgGoldenEvidenceRepository;
-  private readonly historicalGateEvidenceRepository: PgHistoricalGateEvidenceRepository;
   private readonly integrationRepository: PgIntegrationRepository;
   private readonly judgeCredentialRepository: PgJudgeCredentialRepository;
   private readonly judgeFeedbackRepository: PgJudgeFeedbackRepository;
@@ -213,7 +208,6 @@ export class PgRepository implements RubristRepository {
       resolveGoldenCriterionVersion: (projectId, requested) =>
         this.resolveGoldenCriterionVersion(projectId, requested)
     });
-    this.historicalGateEvidenceRepository = new PgHistoricalGateEvidenceRepository(pool);
     this.integrationRepository = new PgIntegrationRepository(
       pool,
       (projectId, requested, requiredContext) =>
@@ -935,25 +929,11 @@ export class PgRepository implements RubristRepository {
     return this.runComparisonRepository.listRunComparisons(projectId, opts);
   }
 
-  // --- Product deploy gate ---------------------------------------------------
-
   async getGoldenSetTraces(
     projectId: string,
     criterionVersionId?: string | undefined
   ): Promise<Map<string, Trace>> {
     return this.goldenEvidenceRepository.getGoldenSetTraces(projectId, criterionVersionId);
-  }
-
-  async createGateCheck(input: CreateGateCheckInputDb): Promise<GateCheckDetail> {
-    return this.historicalGateEvidenceRepository.createGateCheck(input);
-  }
-
-  async getGateCheckDetail(projectId: string, gateCheckId: string): Promise<GateCheckDetail | null> {
-    return this.historicalGateEvidenceRepository.getGateCheckDetail(projectId, gateCheckId);
-  }
-
-  async listGateChecks(projectId: string, opts?: { limit?: number | undefined }): Promise<GateCheck[]> {
-    return this.historicalGateEvidenceRepository.listGateChecks(projectId, opts);
   }
 
   async listCases(projectId: string, opts: ListCasesOptions = {}): Promise<CaseListEntry[]> {

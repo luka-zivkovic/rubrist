@@ -451,8 +451,8 @@ export function registerV1EvaluationAdministrationRoutes(
   });
 
   // Product-release writes are gone: Rubrist emits policy-free release
-  // evidence, while the release layer owns ship/hold thresholds. Historical
-  // gate rows remain readable below for audit and migration purposes.
+  // evidence, while the release layer owns ship/hold thresholds. This 410
+  // tells old callers where to go instead.
   app.post("/api/v1/gate-checks", async (c) => {
     c.header("Deprecation", "true");
     c.header("Warning", '299 - "Removed: submit purpose=release_evidence and consume an assessment receipt in the release layer."');
@@ -461,13 +461,5 @@ export function registerV1EvaluationAdministrationRoutes(
       code: "product_gate_writes_removed",
       migration: "Submit /api/v1/judge/batch with purpose=release_evidence, then apply release policy outside Rubrist."
     }, 410);
-  });
-
-  app.get("/api/v1/gate-checks/:gateCheckId", async (c) => {
-    c.header("Deprecation", "true");
-    c.header("Warning", '299 - "Deprecated: submit purpose=release_evidence and consume an assessment receipt in the release layer."');
-    const detail = await repository.getGateCheckDetail(c.get("projectId"), c.req.param("gateCheckId"));
-    if (!detail) return c.json({ error: "Gate check not found" }, 404);
-    return c.json(detail);
   });
 }

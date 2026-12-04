@@ -112,24 +112,6 @@ export interface CreateAssessmentReceiptCorrectionInput {
   createdByUserId?: string | undefined;
 }
 
-export interface CreateGateCheckInputDb {
-  projectId: string;
-  skillVersionId: string;
-  evalRunId: string;
-  label?: string | undefined;
-  metadata?: Record<string, unknown> | undefined;
-  maxDisagreements: number;
-  createdByUserId?: string | undefined;
-  items: Array<{
-    goldenEntryId: string;
-    goldenCaseId: string;
-    // Snapshot of the golden entry's trace id — the CI-facing candidate key.
-    caseKey: string;
-    candidateCaseId: string;
-    expectedLabel: "pass" | "fail";
-  }>;
-}
-
 export interface CreateRunComparisonInputDb {
   projectId: string;
   datasetId: string;
