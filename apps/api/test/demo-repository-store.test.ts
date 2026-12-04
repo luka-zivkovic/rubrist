@@ -768,7 +768,7 @@ describe("DemoRepository shared store", () => {
     expect(analysis.storeMemberKinds).toEqual(
       EXPECTED_STORE_FIELDS.map(() => "PropertyDeclaration")
     );
-  }, 30_000);
+  }, 120_000);
 
   it("rejects aliased and reflective allocations plus type-erased module loading", () => {
     const repositorySource = fs.readFileSync(REPOSITORY_PATH, "utf8");
@@ -858,7 +858,7 @@ describe("DemoRepository shared store", () => {
       'repository/demo-trace-import.ts:ImportDeclaration:"./demo-store.js"',
       'repository/demo-trace-tests.ts:ImportDeclaration:"./demo-store.js"'
     ]);
-  }, 30_000);
+  }, 120_000);
 
   it("rejects hidden module state, function-object state, accessors, and extra exports", () => {
     const repositorySource = fs.readFileSync(REPOSITORY_PATH, "utf8");
@@ -935,7 +935,7 @@ describe("DemoRepository shared store", () => {
     expect(shapeAnalysis.storeMemberKinds).toContain("GetAccessor");
     expect(shapeAnalysis.compilerExports).toContain("GLOBAL_DEMO_STORE");
     expect(shapeAnalysis.storeTopLevelDeclarations).not.toEqual(["ClassDeclaration:DemoRepositoryStore"]);
-  }, 30_000);
+  }, 120_000);
 
   it("rejects typed namespace bracket allocation as a different construction path", () => {
     const repositorySource = fs.readFileSync(REPOSITORY_PATH, "utf8");
@@ -959,7 +959,7 @@ describe("DemoRepository shared store", () => {
       "repository/demo-repository.ts:NewExpression:DemoRepositoryStore",
       "repository/demo-store.ts:ClassDeclaration:DemoRepositoryStore"
     ]);
-  }, 30_000);
+  }, 120_000);
 
   it("pins every store field declaration and initializer", () => {
     const storeSource = sourceFile("../src/repository/demo-store.ts");

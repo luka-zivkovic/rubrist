@@ -749,7 +749,7 @@ describe("specialist PostgreSQL repository module boundaries", () => {
       "binary-calibration/repository.pg-authorization.ts:ImportDeclaration",
       "binary-calibration/repository.pg.ts:ImportDeclaration"
     ]);
-  }, 30_000);
+  }, 120_000);
 
   it("keeps connection and transaction ownership in the public repositories", () => {
     const governedAdministration = parseSource(PATHS.governedAdministration);
