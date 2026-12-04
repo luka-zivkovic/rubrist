@@ -6,9 +6,9 @@ const source = (path: string) => readFile(new URL(path, import.meta.url), "utf8"
 describe("trust-aligned frontend flows", () => {
   it("keeps governed workflows separate from operational review and diagnostics", async () => {
     const sidebar = await source("../src/components/layout/sidebar.tsx");
-    const operationalGroup = sidebar.slice(sidebar.indexOf('label: "Evidence & review"'), sidebar.indexOf('label: "Evaluator work"'));
+    const operationalGroup = sidebar.slice(sidebar.indexOf('label: "Ungoverned review & diagnostics"'), sidebar.indexOf('label: "Setup"'));
     expect(sidebar).toContain('label: "Governed lifecycle"');
-    expect(sidebar).toContain('label: "Ungoverned diagnostics"');
+    expect(operationalGroup).toContain('label: "Ungoverned review & diagnostics"');
     expect(operationalGroup).not.toContain("Human truth");
     expect(operationalGroup).toContain("Saved review queues · ungoverned");
     expect(sidebar).not.toMatch(/Golden evidence|Earn trust|Judge real work/);
