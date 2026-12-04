@@ -29,8 +29,7 @@ describe("v1 evaluation administration routes", () => {
       "GET /api/v1/assessment-receipts/:receiptId",
       "POST /api/v1/eval-runs/:evalRunId/assessment-receipt/comparisons",
       "GET /api/v1/eval-runs/:evalRunId",
-      "POST /api/v1/gate-checks",
-      "GET /api/v1/gate-checks/:gateCheckId"
+      "POST /api/v1/gate-checks"
     ]);
   });
 });

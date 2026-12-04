@@ -115,12 +115,6 @@ revision, evaluator-version, and eval-run identities; project-scoped reads
 retain deterministic newest-first ordering and the existing default limit.
 The per-case comparison remains a read-time projection outside this storage
 slice.
-The complete three-method historical gate-evidence compatibility port lives in
-`repository.pg/historical-gate-evidence-repository.ts`. The facade constructs
-it once with the same pool. Gate and item rows retain their existing atomic
-write, and project-scoped reads continue deriving status from recorded eval-run
-evidence. This slice preserves deprecated artifacts only; it owns no release
-decision, threshold, rollout, or deployment override.
 The complete seven-method governed review-queue port lives in
 `repository.pg/review-queue-repository.ts`. The facade constructs it once with
 the same pool and a lazy current-skill callback. Queue creation and item
@@ -244,10 +238,6 @@ wrapper, masked owner reads, audited deletion, and worker-only decryption.
 run-comparison port, one allocation, exact pool identity, direct facade
 delegates, insert bindings, project scoping, deterministic ordering, limits,
 and row mapping.
-`repository-pg-historical-gate-evidence-repository.test.ts` pins the complete
-historical compatibility port, one allocation, exact pool identity and
-transaction wrapper, gate/item bindings, post-commit projection, rollback,
-project scoping, derived states, ordering, and limits.
 `repository-pg-review-queue-repository.test.ts` pins the complete review-queue
 port, one allocation, exact pool identity and lazy facade callback, direct
 facade delegates, transaction rollback, immutable criterion selection,
@@ -340,7 +330,7 @@ repository:
 with the same pool. That repository owns a separate accepted-ADR lifecycle and
 is outside this map; passing `this.pool` to any other external constructor
 fails the guard. The internal API-key, assessment-receipt, case-evidence,
-criterion/suite, dataset, eval-run, golden-evidence, historical-gate, integration,
+criterion/suite, dataset, eval-run, golden-evidence, integration,
 judge-credential, judge-feedback, project, review-queue, run-comparison,
 skill-lifecycle, trace/import, and trace-test compositions each receive the
 constructor's exact pool once and are separately pinned by structural tests.
@@ -375,7 +365,6 @@ The 35 transaction owners are grouped by the consistency they protect:
 | Credentials and integrations | `PgJudgeCredentialRepository.setJudgeProviderKey`, `PgIntegrationRepository.deleteLangSmithIntegration`, `PgIntegrationRepository.deleteLangfuseIntegration`, `PgIntegrationRepository.deleteIronsideIntegration` |
 | Trace-test lifecycle | `PgTraceTestRepository.createTraceTest`, `PgTraceTestRepository.reviseTraceTest`, `PgTraceTestRepository.recordTraceTestValidation`, `PgTraceTestRepository.enableTraceTest` |
 | Evaluation runs and assessment receipts | `PgEvalRunRepository.createEvalRunOnce`, `PgEvalRunRepository.markEvalRunDispatched`, `PgEvalRunRepository.markEvalRunRunning`, `PgEvalRunRepository.completeEvalRunItem`, `PgEvalRunRepository.failEvalRunItem`, `PgAssessmentReceiptRepository.getOrFreezeAssessmentReceipt`, `PgAssessmentReceiptRepository.compareAssessmentReceiptCopy`, `PgAssessmentReceiptRepository.createAssessmentReceiptCorrection` |
-| Historical gate evidence | `PgHistoricalGateEvidenceRepository.createGateCheck` |
 | Governed review queues | `PgReviewQueueRepository.createReviewQueue`, `PgReviewQueueRepository.addReviewQueueItems` |
 | Evaluator version and regression lifecycle | `PgSkillLifecycleRepository.signOffSkillVersion`, `PgSkillLifecycleRepository.createSkillVersionPending`, `PgSkillLifecycleRepository.runRegressionGateForVersionLocked`, `PgSkillLifecycleRepository.failRegressionGateForVersion` |
 
@@ -420,8 +409,6 @@ implements all ten `JudgeFeedbackRepositoryPort` methods;
 `DemoReviewQueueRepository`, which implements all seven
 `ReviewQueueRepositoryPort` methods; `DemoRunComparisonRepository`, which
 implements all three `RunComparisonRepositoryPort` methods;
-`DemoHistoricalGateEvidenceRepository`, which implements all three deprecated
-`HistoricalGateEvidenceRepositoryPort` methods;
 `DemoTraceTestRepository`, which implements all seven
 `TraceTestRepositoryPort` methods; `DemoDatasetRepository`, which
 implements all twelve `DatasetRepositoryPort` methods;
@@ -429,14 +416,12 @@ implements all twelve `DatasetRepositoryPort` methods;
 `CaseEvidenceRepositoryPort` methods; and `DemoEvaluationRepository`, which
 implements all twenty-five `EvalRunRepositoryPort` methods and all five
 `AssessmentReceiptRepositoryPort` methods. `repository/demo-composition.ts`
-seeds the exact fixture graph and constructs all fifteen slices once with the
-facade's exact store. It gives the project, skill-lifecycle, golden-evidence,
-historical-gate-evidence, trace-import, trace-test, dataset, case-evidence,
+seeds the exact fixture graph and constructs all fourteen slices once with the
+facade's exact store. It gives the project, skill-lifecycle, golden-evidence, trace-import, trace-test, dataset, case-evidence,
 evaluation, integration, judge-feedback, and review-queue slices only narrow
 dependencies.
 The criterion/suite, run-comparison, and credential slices receive only that
-shared store. The skill, golden-evidence, and historical-gate-evidence slices
-receive same-port facade callbacks where their composite operations must
+shared store. The skill and golden-evidence slices receive same-port facade callbacks where their composite operations must
 preserve CURRENT subclass dispatch. The trace-test slice resolves a source case
 through a lazy facade callback so existing subclass dispatch remains intact.
 The trace-import slice resolves skill versions through the facade boundary.
@@ -473,12 +458,6 @@ participants on the exact shared store. It preserves the immutable-revision
 consistency check, project isolation, deterministic newest-first ordering,
 bounded reads, and defensive copy boundary without creating another eval-run
 or dataset owner.
-The historical-gate-evidence slice keeps deprecated compatibility rows on the
-exact shared store and projects them through the facade's eval-run reads. It
-preserves item status/agreement/error snapshots, historical decision
-derivation, project isolation, deterministic newest-first ordering, bounded
-reads, and same-port facade dispatch without giving Rubrist any release-policy
-ownership.
 The trace-test slice keeps retained source snapshots, append-only draft and
 enabled revisions, validation evidence, and content-free funnel idempotency on
 the exact shared store. It preserves source-case fallback through the facade,
@@ -511,9 +490,9 @@ intentional module-level fixture map.
 The `pnpm repository-boundaries` gate remains PostgreSQL-only, while
 `demo-repository-store.test.ts` pins the Demo store inventory and composition
 graph. `demo-repository-facade.test.ts` pins the root re-export, deep-module
-surface, type-only facade edge, and complete 161-method implementation owner.
+surface, type-only facade edge, and complete 162-method implementation owner.
 `demo-repository-composition.test.ts` pins the composition module's
-exact export and declaration surface, fifteen-property order, construction and
+exact export and declaration surface, fourteen-property order, construction and
 return order, one root handoff, lazy facade access, and shared store/provider
 identities. `demo-project-repository.test.ts` pins the first slice's ownership,
 single construction, stable facade delegates, and immediate visibility of a
@@ -559,11 +538,6 @@ completion on the same item identities.
 whole-port ownership, single construction, exact shared store, facade
 delegates, immutable revision/run validation, project isolation, ordering,
 limits, legacy nullable-revision behavior, and defensive copies.
-`demo-historical-gate-repository.test.ts` pins the historical compatibility
-slice's whole-port ownership, single construction, exact shared store and
-facade callbacks, polymorphic eval-run and same-port reads, item projection,
-vanished-row behavior, project isolation, historical decision derivation,
-ordering, filtering, limits, and the default bounded read.
 `demo-trace-test-repository.test.ts` pins the trace-test slice's whole-port
 ownership, single construction, exact shared store and source-case callback,
 facade polymorphism, source snapshots, imported-trace visibility, revisions,
@@ -599,7 +573,7 @@ The shared store has these rules:
   in-flight promise maps, dispatch leases, and counters keep their current
   lifetime and ordering;
 - the public `DemoRepository` remains the single `RubristRepository` facade and
-  delegates its one-time fixture seeding and fifteen-slice construction to the
+  delegates its one-time fixture seeding and fourteen-slice construction to the
   composition factory, never constructing a slice per request;
   and
 - future slices receive the facade's exact store reference; they do not create

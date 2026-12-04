@@ -13,7 +13,6 @@
     "apps/api/src/repository.pg/eval-run-repository.ts",
     "apps/api/src/repository.pg/golden-commands.ts",
     "apps/api/src/repository.pg/golden-evidence-repository.ts",
-    "apps/api/src/repository.pg/historical-gate-evidence-repository.ts",
     "apps/api/src/repository.pg/integration-repository.ts",
     "apps/api/src/repository.pg/judge-credential-repository.ts",
     "apps/api/src/repository.pg/judge-feedback-repository.ts",
@@ -432,25 +431,6 @@
         "try :: commit",
         "catch :: rollback",
         "finally :: release"
-      ],
-      "reachableConnectionOwners": []
-    },
-    {
-      "method": "apps/api/src/repository.pg/historical-gate-evidence-repository.ts#PgHistoricalGateEvidenceRepository.createGateCheck",
-      "kind": "transaction",
-      "commandCounts": {
-        "begin": 1,
-        "commit": 1,
-        "rollback": 1
-      },
-      "releaseCount": 1,
-      "boundaryEvents": [
-        "root :: connect",
-        "try :: begin",
-        "try :: commit",
-        "catch :: rollback",
-        "finally :: release",
-        "root :: repository_call:apps/api/src/repository.pg/historical-gate-evidence-repository.ts#PgHistoricalGateEvidenceRepository.getGateCheckDetail"
       ],
       "reachableConnectionOwners": []
     },

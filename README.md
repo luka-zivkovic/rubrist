@@ -399,8 +399,9 @@ Exit codes are:
 Unchanged examples reuse recorded verdicts; edited examples are judged again. Infrastructure errors never become passing judgments.
 
 `gate.mjs --product` now exits locally with code `2`, and
-`POST /api/v1/gate-checks` returns `410 Gone`; historical gate reads remain
-available. New release integrations submit `purpose: "release_evidence"` to
+`POST /api/v1/gate-checks` returns `410 Gone`. The historical gate-check reads
+and their stored rows were removed on 2026-12-04, because nothing wrote them
+(see [ADR-0006](docs/decisions/0006-receipt-artifact-storage-and-freeze.md)). New release integrations submit `purpose: "release_evidence"` to
 `POST /api/v1/judge/batch`, verify the policy-free assessment receipt, and
 apply thresholds or ship/hold policy in the release layer—not in Rubrist.
 The assessment receipt is a closed wire contract with portable schema and

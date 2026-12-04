@@ -18,7 +18,6 @@ import type {
   DatasetRepositoryPort,
   EvalRunRepositoryPort,
   GoldenEvidenceRepositoryPort,
-  HistoricalGateEvidenceRepositoryPort,
   IntegrationRepositoryPort,
   JudgeCredentialRepositoryPort,
   JudgeFeedbackRepositoryPort,
@@ -37,7 +36,6 @@ import { DemoDatasetRepository } from "./demo-datasets.js";
 import { DemoEvaluationRepository } from "./demo-evaluation.js";
 import { DemoJudgeFeedbackRepository } from "./demo-feedback.js";
 import { DemoGoldenEvidenceRepository } from "./demo-golden.js";
-import { DemoHistoricalGateEvidenceRepository } from "./demo-historical-gates.js";
 import { DemoIntegrationRepository } from "./demo-integrations.js";
 import { DemoProjectRepository } from "./demo-projects.js";
 import { DemoReviewQueueRepository } from "./demo-review-queues.js";
@@ -69,8 +67,7 @@ type DemoRepositoryFacade =
   JudgeCredentialRepositoryPort &
   EvalRunRepositoryPort &
   AssessmentReceiptRepositoryPort &
-  RunComparisonRepositoryPort &
-  HistoricalGateEvidenceRepositoryPort;
+  RunComparisonRepositoryPort;
 
 export interface DemoRepositoryComposition {
   readonly caseEvidenceRepository: DemoCaseEvidenceRepository;
@@ -83,7 +80,6 @@ export interface DemoRepositoryComposition {
   readonly evaluationRepository: DemoEvaluationRepository;
   readonly skillLifecycleRepository: DemoSkillLifecycleRepository;
   readonly goldenEvidenceRepository: DemoGoldenEvidenceRepository;
-  readonly historicalGateEvidenceRepository: DemoHistoricalGateEvidenceRepository;
   readonly integrationRepository: DemoIntegrationRepository;
   readonly judgeFeedbackRepository: DemoJudgeFeedbackRepository;
   readonly traceImportRepository: DemoTraceImportRepository;
@@ -303,11 +299,6 @@ export function createDemoRepositoryComposition(
       resolveGoldenCriterionVersion(facade, store, projectId, requested),
     syntheticTraceForBuiltinCase
   });
-  const historicalGateEvidenceRepository = new DemoHistoricalGateEvidenceRepository(store, {
-    getEvalRun: (projectId, evalRunId) => facade.getEvalRun(projectId, evalRunId),
-    getEvalRunDetail: (projectId, evalRunId) => facade.getEvalRunDetail(projectId, evalRunId),
-    getGateCheckDetail: (projectId, gateCheckId) => facade.getGateCheckDetail(projectId, gateCheckId)
-  });
   const integrationRepository = new DemoIntegrationRepository(store, {
     resolveImportSkillVersionId: (projectId, requested) => resolveImportSkillVersionId(facade, projectId, requested)
   });
@@ -333,7 +324,6 @@ export function createDemoRepositoryComposition(
     evaluationRepository,
     skillLifecycleRepository,
     goldenEvidenceRepository,
-    historicalGateEvidenceRepository,
     integrationRepository,
     judgeFeedbackRepository,
     traceImportRepository,

@@ -25,8 +25,6 @@ import {
   EvalRun,
   EvalRunDetail,
   EvalRunItem,
-  type GateCheck,
-  type GateCheckDetail,
   ExceptionDetail,
   FeedbackSyncJob,
   GoldenSetHealthSummary,
@@ -90,7 +88,6 @@ import type {
   AssessmentReceiptComparison,
   CompareAssessmentReceiptCopyInput,
   CreateAssessmentReceiptCorrectionInput,
-  CreateGateCheckInputDb,
   CreateRunComparisonInputDb,
   CreateEvalRunInputDb,
   CreateConvergenceEvalRunInputDb,
@@ -156,7 +153,6 @@ export class DemoRepository implements RubristRepository {
   private readonly datasetRepository!: DemoRepositoryComposition["datasetRepository"];
   private readonly evaluationRepository!: DemoRepositoryComposition["evaluationRepository"];
   private readonly goldenEvidenceRepository!: DemoRepositoryComposition["goldenEvidenceRepository"];
-  private readonly historicalGateEvidenceRepository!: DemoRepositoryComposition["historicalGateEvidenceRepository"];
   private readonly integrationRepository!: DemoRepositoryComposition["integrationRepository"];
   private readonly judgeFeedbackRepository!: DemoRepositoryComposition["judgeFeedbackRepository"];
   private readonly projectRepository!: DemoRepositoryComposition["projectRepository"];
@@ -784,25 +780,11 @@ export class DemoRepository implements RubristRepository {
     return this.runComparisonRepository.listRunComparisons(projectId, opts);
   }
 
-  // --- Historical gate evidence compatibility ------------------------------
-
   async getGoldenSetTraces(
     projectId: string,
     criterionVersionId?: string | undefined
   ): Promise<Map<string, Trace>> {
     return this.goldenEvidenceRepository.getGoldenSetTraces(projectId, criterionVersionId);
-  }
-
-  async createGateCheck(input: CreateGateCheckInputDb): Promise<GateCheckDetail> {
-    return this.historicalGateEvidenceRepository.createGateCheck(input);
-  }
-
-  async getGateCheckDetail(projectId: string, gateCheckId: string): Promise<GateCheckDetail | null> {
-    return this.historicalGateEvidenceRepository.getGateCheckDetail(projectId, gateCheckId);
-  }
-
-  async listGateChecks(projectId: string, opts?: { limit?: number | undefined }): Promise<GateCheck[]> {
-    return this.historicalGateEvidenceRepository.listGateChecks(projectId, opts);
   }
 
   async listVerdicts(input: ListVerdictsInput): Promise<VerdictRecord[]> {

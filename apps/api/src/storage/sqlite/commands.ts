@@ -18,7 +18,6 @@ import { seedSqliteStarterEvaluator } from './starter-evaluator.js';
 import { sqliteProductionCommands } from './production-commands.js';
 import { sqliteRegressionCommands } from './regression-commands.js';
 import { sqliteSkillCommands } from './skill-commands.js';
-import { sqliteHistoricalGateCommands } from './historical-gate-commands.js';
 import { sqliteProjectCommands } from './project-commands.js';
 import { sqliteFeedbackCommands } from './feedback-commands.js';
 import { sqliteImportJobCommands } from './import-job-commands.js';
@@ -234,7 +233,7 @@ export function sqliteCommands(db: DatabaseSync, options:{seedStarterEvaluators?
     }); },
     recordCaseView(input: Args<'recordCaseView'>[0]) { audit(input.projectId,input.userId,'case.view','case',input.caseId,{traceId:input.traceId}); }
   };
-  return {...commands, ...sqliteMeasurementCommands(db), ...sqliteLifecycleCommands(db), ...sqliteCalibrationCommands(db), ...sqlitePromotionCommands(db), ...sqliteGovernedCommands(db), ...sqliteStudyCommands(db), ...sqliteStudyReadCommands(db), ...sqliteStudyItemCommands(db), ...sqliteStudyTaxonomyCommands(db), ...sqliteStudyAssignmentCommands(db), ...sqlitePopulationCommands(db), ...sqliteProductionCommands(db), ...sqliteRegressionCommands(db), ...sqliteSkillCommands(db), ...sqliteHistoricalGateCommands(db), ...sqliteProjectCommands(db), ...sqliteFeedbackCommands(db), ...sqliteImportJobCommands(db),
+  return {...commands, ...sqliteMeasurementCommands(db), ...sqliteLifecycleCommands(db), ...sqliteCalibrationCommands(db), ...sqlitePromotionCommands(db), ...sqliteGovernedCommands(db), ...sqliteStudyCommands(db), ...sqliteStudyReadCommands(db), ...sqliteStudyItemCommands(db), ...sqliteStudyTaxonomyCommands(db), ...sqliteStudyAssignmentCommands(db), ...sqlitePopulationCommands(db), ...sqliteProductionCommands(db), ...sqliteRegressionCommands(db), ...sqliteSkillCommands(db), ...sqliteProjectCommands(db), ...sqliteFeedbackCommands(db), ...sqliteImportJobCommands(db),
     ...sqliteIntegrationCommands(db),
     ...sqliteTraceTestCommands(db),
     ...sqliteGoldenCommands(db), ...sqliteConvergenceCommands(db), ...sqliteEvidenceCommands(db), ...sqliteReviewCommands(db), ...sqliteResolutionCommands(db), ...sqliteQueueCommands(db), ...sqliteDefinitionCommands(db), ...sqliteTraceCommands(db), ...sqliteDatasetCommands(db), ...sqliteSuiteCommands(db), ...sqliteDatasetRevisionCommands(db), ...sqliteEvalCommands(db), ...sqliteJudgeCommands(db)};

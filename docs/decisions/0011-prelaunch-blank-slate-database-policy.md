@@ -25,6 +25,11 @@ The 2026-09-29 provider/setup completion continues this preservation rule.
 `0004_capability_check_carry.sql` adds an ephemeral provider-probe store; it
 does not alter existing evidence tables or reset the hosted database.
 
+On 2026-12-04, `0005_drop_historical_gate_evidence.sql` drops the
+`gate_checks` and `gate_check_items` tables under ADR-0006's amendment. Nothing
+wrote them and nothing reads them any more. Reviews, eval runs, cases, golden
+entries, and receipts are untouched.
+
 This is a narrow preservation exception, not a declaration of external
 production launch or global exit from the policy. This installation must use
 forward changes compatible with its recorded migration history; no baseline
@@ -116,8 +121,9 @@ changes them:
 - the exposure event emitted when such a visible golden snapshot is frozen;
 - `historical_freeze`, the idempotent receipt-artifact source used when a
   terminal run has no root artifact;
-- deprecated product-gate reads, the `410 Gone` write behavior, and Rubrist's
-  distinct evaluator `regression_gate` behavior;
+- the deprecated product-gate `410 Gone` write behavior and Rubrist's
+  distinct evaluator `regression_gate` behavior (ADR-0006's 2026-12-04
+  amendment removed the product-gate reads);
 - the lifecycle compatibility projection required by ADR-0010; and
 - live prompt, judge-message, and ungoverned-review concepts whose names contain
   `legacy` but whose behavior is not an old-database upgrade path.

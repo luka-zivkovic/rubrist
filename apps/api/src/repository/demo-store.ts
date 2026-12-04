@@ -167,24 +167,4 @@ export class DemoRepositoryStore {
   readonly criterionSkills = new Map<string, Skill>();
   // Plaintext in memory: encryption at rest is a PostgreSQL-only property.
   judgeProviderKeys = new Map<string, { apiKey: string; keyDisplay: string; createdAt: string }>();
-  // CURRENT compatibility records for deprecated historical gate evidence.
-  readonly gateChecks: Array<{
-    id: string;
-    projectId: string;
-    skillVersionId: string;
-    evalRunId: string;
-    label: string | null;
-    metadata: Record<string, unknown>;
-    maxDisagreements: number;
-    createdAt: string;
-    items: Array<{
-      id: string;
-      goldenEntryId: string;
-      goldenCaseId: string;
-      caseKey: string;
-      candidateCaseId: string;
-      expectedLabel: "pass" | "fail";
-      createdAt: string;
-    }>;
-  }> = [];
 }

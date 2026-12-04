@@ -15,7 +15,6 @@ const COMMAND_PATH = path.join(API_SOURCE_DIRECTORY, "repository.pg/golden-comma
 const MAPPERS_PATH = path.join(API_SOURCE_DIRECTORY, "repository.pg/mappers.ts");
 
 const EXPECTED_MAPPER_EXPORTS = [
-  "GATE_CHECK_RUN_COLUMNS",
   "gateFailureMessage",
   "isCheckViolation",
   "isUniqueViolation",
@@ -38,8 +37,6 @@ const EXPECTED_MAPPER_EXPORTS = [
   "rowToEvaluatorSuite",
   "rowToExceptionCase",
   "rowToFeedbackSyncJobRecord",
-  "rowToGateCheck",
-  "rowToGateCheckItem",
   "rowToGoldenSetEntry",
   "rowToImportJobRecord",
   "rowToIronsideIntegration",
@@ -92,8 +89,6 @@ const EXPECTED_MAPPER_FUNCTIONS = [
   "rowToAssessmentReceiptComparison",
   "rowToRunComparison",
   "rowToEvalRunItem",
-  "rowToGateCheck",
-  "rowToGateCheckItem",
   "rowToApiKey",
   "rowToExceptionCase",
   "rowToLangSmithIntegration",
@@ -162,7 +157,7 @@ describe("PostgreSQL repository support modules", () => {
       .toEqual(EXPECTED_MAPPER_FUNCTIONS);
     expect(mapperSource.statements.filter(ts.isVariableStatement).flatMap((statement) =>
       statement.declarationList.declarations.map((declaration) => declaration.name.getText(mapperSource))
-    )).toEqual(["GATE_CHECK_RUN_COLUMNS"]);
+    )).toEqual([]);
     expect(mapperSource.statements.filter((statement) =>
       !ts.isImportDeclaration(statement) &&
       !ts.isFunctionDeclaration(statement) &&
@@ -189,8 +184,6 @@ describe("PostgreSQL repository support modules", () => {
       .toEqual(["PgEvalRunRepository"]);
     expect(namedImports(repositorySource, "./repository.pg/golden-evidence-repository.js"))
       .toEqual(["PgGoldenEvidenceRepository"]);
-    expect(namedImports(repositorySource, "./repository.pg/historical-gate-evidence-repository.js"))
-      .toEqual(["PgHistoricalGateEvidenceRepository"]);
     expect(namedImports(repositorySource, "./repository.pg/integration-repository.js"))
       .toEqual(["PgIntegrationRepository"]);
     expect(namedImports(repositorySource, "./repository.pg/judge-credential-repository.js"))
@@ -221,9 +214,9 @@ describe("PostgreSQL repository support modules", () => {
     const privateMethods = methods.filter((method) =>
       ts.getModifiers(method)?.some((modifier) => modifier.kind === ts.SyntaxKind.PrivateKeyword)
     );
-    expect(methods).toHaveLength(169);
+    expect(methods).toHaveLength(166);
     expect(privateMethods).toHaveLength(4);
-    expect(methods.length - privateMethods.length).toBe(165);
+    expect(methods.length - privateMethods.length).toBe(162);
   }, 30_000);
 
   it("pins the extracted command as one caller-owned PoolClient query", () => {

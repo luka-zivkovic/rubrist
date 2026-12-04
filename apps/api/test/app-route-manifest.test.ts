@@ -37,11 +37,11 @@ describe("app route registration contract", () => {
     const authenticated = routeManifest({ auth: fakeAuth, accounts:createPgAccountServices({} as Pool) });
     const authenticatedWithPool = routeManifest({ auth: fakeAuth, pool: {} as Pool });
 
-    expect(demo).toHaveLength(245);
+    expect(demo).toHaveLength(242);
     // This snapshot intentionally follows Hono's route registry. A Hono upgrade
     // must show reviewers the complete ordered route-table diff, not a new hash.
     expect(demo).toMatchSnapshot("demo route manifest");
-    expect(authenticated).toHaveLength(247);
+    expect(authenticated).toHaveLength(244);
     expect(authenticated).toMatchSnapshot("authenticated route manifest");
     // Legacy PG composition and injected accounts register the same routes.
     // Real auth behavior is characterized in pg-auth.test.ts.

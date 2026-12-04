@@ -88,7 +88,6 @@ const EXPECTED_TYPE_ONLY_EXPORTS = [
   "CreateDatasetInputDb",
   "CreateDatasetRevisionDbInput",
   "CreateEvalRunInputDb",
-  "CreateGateCheckInputDb",
   "CreateImportJobInput",
   "CreateImportedCaseEvalRunInputDb",
   "CreateReviewQueueInputDb",

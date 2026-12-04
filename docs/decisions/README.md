@@ -16,7 +16,7 @@ Status meanings:
 - [0003 — Receipt evolution and immutability](0003-receipt-evolution-and-immutability.md) — Accepted; ADR-0014 decision 7 narrowly supersedes its frozen v1 wire contract before launch
 - [0004 — Calibration semantics](0004-calibration-semantics.md) — Accepted
 - [0005 — Policy-free evaluator suites](0005-policy-free-evaluator-suites.md) — Accepted
-- [0006 — Receipt artifact storage, historical freeze, and legacy gate removal](0006-receipt-artifact-storage-and-freeze.md) — Accepted
+- [0006 — Receipt artifact storage, historical freeze, and legacy gate removal](0006-receipt-artifact-storage-and-freeze.md) — Accepted; its 2026-12-04 amendment removes the historical gate reads
 - [0007 — Dataset-role compatibility and exposure](0007-dataset-role-compatibility-and-exposure.md) — Accepted; ADR-0011 narrowly supersedes its pre-launch rolling-deployment late-pinning path
 - [0008 — Governed human truth and sealed collection](0008-governed-human-truth-and-sealed-collection.md) — Accepted; ADR-0011 narrowly supersedes its pre-launch unresolved historical-identity path
 - [0009 — Binary calibration artifact contract](0009-binary-calibration-artifact-contract.md) — Accepted; ADR-0014 narrowly supersedes the calibration v1 compatibility window for the pre-launch v1 to v2 transition, and its accepted contract file for the pre-launch v1 baseline (decision 7)

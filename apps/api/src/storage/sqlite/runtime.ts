@@ -170,9 +170,6 @@ export async function createSqliteRuntime(path: string, judgeProviderFactory:Jud
       if(provider!=='mock'&&judge.name==='mock')throw new RegressionGateUnavailableError(provider);
       return storage.command('insertPendingSkillVersion',skillId,input,context);
     },
-    createGateCheck: (...args) => storage.command('createGateCheck',...args),
-    getGateCheckDetail: (...args) => storage.command('getGateCheckDetail',...args),
-    listGateChecks: (...args) => storage.command('listGateChecks',...args),
     getDashboardSummary: (...args) => storage.command('getDashboardSummary',...args),
     getOnboardingEvidenceInventory: (...args) => storage.command('getOnboardingEvidenceInventory',...args),
     pruneExpiredTraces: (...args) => storage.command('pruneExpiredTraces',...args),

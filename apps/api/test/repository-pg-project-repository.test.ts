@@ -266,7 +266,6 @@ describe("PostgreSQL project repository slice", () => {
       "this.datasetRepository = new PgDatasetRepository(pool);",
       "this.evalRunRepository = new PgEvalRunRepository(pool);",
       "this.goldenEvidenceRepository = new PgGoldenEvidenceRepository(pool, { assertSingletonCriterion: (projectId) => this.assertSingletonCriterion(projectId), resolveGoldenCriterionVersion: (projectId, requested) => this.resolveGoldenCriterionVersion(projectId, requested) });",
-      "this.historicalGateEvidenceRepository = new PgHistoricalGateEvidenceRepository(pool);",
       "this.integrationRepository = new PgIntegrationRepository(pool, (projectId, requested, requiredContext) => this.resolveImportSkillVersionId(projectId, requested, requiredContext), (input) => this.authorizeSkillVersionExecution(input));",
       "this.judgeCredentialRepository = new PgJudgeCredentialRepository(pool);",
       "this.judgeFeedbackRepository = new PgJudgeFeedbackRepository(pool, async (projectId) => (await this.getCurrentSkill(projectId)).currentVersion.id, (input) => this.authorizeSkillVersionExecution(input));",

@@ -221,7 +221,7 @@ const EXPECTED_SHARDS = {
       "deletes projects after confirmation and preserves anonymized audit history",
       "claims due LangSmith integrations for scheduled polling",
       "M4 C3: golden case maps to a SkillFormat example with NON-NULL redacted trace input+output",
-      "product deploy gate: gate check rows persist, join the eval run, and derive passed/blocked/error"
+      "reads golden traces back and fails a run whose every item failed"
     ]
   }
 } as const;
