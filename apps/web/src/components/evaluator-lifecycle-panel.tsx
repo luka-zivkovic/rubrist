@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, CheckCircle2, RefreshCcw, ShieldAlert } from "lucide-react";
+import { Activity, CheckCircle2, Download, RefreshCcw, ShieldAlert } from "lucide-react";
 import { MinimumVerdictOutputSchema, mutableModelAlias, type EvaluatorLifecycleProjection } from "@rubrist/shared";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,8 +11,10 @@ import {
   activateEvaluator,
   createEvaluatorCandidate,
   fetchAllEvaluatorLifecycles,
+  fetchEvaluatorEvidencePack,
   lifecycleIdempotencyKey,
-  retireEvaluator
+  retireEvaluator,
+  saveEvidencePack
 } from "@/lib/evaluator-lifecycle-api";
 import type { GovernedBatchSummary } from "@/lib/governed-review-api";
 import { executionBindingInputFromFields } from "../lib/execution-binding-draft.js";
@@ -127,6 +129,17 @@ export function EvaluatorLifecyclePanel({
     finally { setWorking(false); }
   }
 
+  async function downloadEvidencePack(projection:EvaluatorLifecycleProjection) {
+    setWorking(true); setError(null);
+    try {
+      saveEvidencePack(await fetchEvaluatorEvidencePack(projection.lifecycle.skillVersionId));
+    } catch (cause) {
+      setError(message(cause));
+    } finally {
+      setWorking(false);
+    }
+  }
+
   async function retire(projection:EvaluatorLifecycleProjection) {
     setWorking(true); setError(null);
     try {
@@ -166,6 +179,11 @@ export function EvaluatorLifecyclePanel({
           {projectRole==="owner" && projection.currentEvent.state!=="retired" ? <div className="flex gap-2">
             {(projection.currentEvent.state==="candidate" || projection.currentEvent.state==="needs_review") ?
               <Button size="sm" onClick={() => void activate(projection)} disabled={working}>Activate with current evidence</Button> : null}
+            {projection.currentEvent.state==="active" ?
+              <Button variant="outline" size="sm" onClick={() => void downloadEvidencePack(projection)} disabled={working}
+                title="One file with the criterion, this evaluator, its calibration, and its limitations. Anyone can check it offline with tools/evidence-pack/verify.mjs.">
+                <Download /> Download evidence pack
+              </Button> : null}
             <Button variant="ghost" size="sm" onClick={() => void retire(projection)} disabled={working}>Retire</Button>
           </div> : null}
         </div>

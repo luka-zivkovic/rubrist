@@ -535,7 +535,11 @@ node tools/evidence-pack/verify.mjs rubrist-evidence-pack.json
 
 It recomputes every digest, the confusion-matrix metrics and Wilson bounds,
 and the stated limitations, and fails if any part was changed. It proves
-integrity, not authorship: packs are not signed yet. See the
+integrity, not authorship: packs are not signed yet. An owner can also
+download the pack from the evaluator lifecycle panel on **Human truth**. To
+produce a sample pack from a fresh SQLite install with a synthetic judge, run
+`node tools/demo/e2e-evidence-pack.mjs` (see
+[`tools/demo/README.md`](tools/demo/README.md)). See the
 [evidence pack contract](contracts/evaluator-evidence-pack-v1.md) and
 [ADR-0017](docs/decisions/0017-evaluator-evidence-pack.md).
 
