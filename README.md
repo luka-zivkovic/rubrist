@@ -49,15 +49,17 @@ skill folders; see the [agent setup guide](docs/agent-setup.md).
 
 You need Docker Engine with Compose v2. This uses the release-owned bundle in
 [`deploy/self-host/compose.yaml`](deploy/self-host/compose.yaml) and the
-images published on GHCR. `v0.3.0` is the first release under the Rubrist
-name. Create a clean database: the renamed baseline is incompatible with
-Coeval `v0.2.0`; do not reuse its database volume or environment file.
+images published on GHCR. `v0.4.0` adds the experimental SQLite template,
+the `/ready` route and evaluator evidence packs. Create a clean database: the
+PostgreSQL baseline changed since `v0.3.0`, and the renamed baseline is
+incompatible with Coeval `v0.2.0`; do not reuse an older database volume or
+environment file.
 
 ```bash
 mkdir rubrist && cd rubrist
-curl -fsSLO https://raw.githubusercontent.com/luka-zivkovic/rubrist/v0.3.0/deploy/self-host/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/luka-zivkovic/rubrist/v0.4.0/deploy/self-host/compose.yaml
 cat > .env <<EOF
-RUBRIST_VERSION=0.3.0
+RUBRIST_VERSION=0.4.0
 RUBRIST_POSTGRES_PASSWORD=$(openssl rand -hex 24)
 RUBRIST_AUTH_SECRET=$(openssl rand -base64 32)
 RUBRIST_PUBLIC_URL=http://localhost:8081
@@ -513,6 +515,29 @@ artifact or Rubrist status, and it has no access to the private ledger.
 See the [binary-calibration contract](contracts/binary-calibration-v1.md),
 [ADR-0009](docs/decisions/0009-binary-calibration-artifact-contract.md), and
 the [runtime architecture](docs/architecture.md).
+
+## Evaluator evidence packs
+
+Once an evaluator is active, a project owner can export it as one evidence
+pack file (`GET /api/evaluator-evidence-packs/:skillVersionId`). The pack holds
+the criterion, the exact evaluator definition and execution binding, the
+calibration artifact's canonical bytes, the lifecycle events that activated it,
+and the limitations that follow from them, such as binary-only, single trial,
+and the sealed sample size. It holds no sealed items, labels, rationales,
+private ledger, endpoint URLs, or credentials, and it makes no release decision.
+
+Anyone can check a pack offline with the standalone verifier, which needs only
+Node and no Rubrist server:
+
+```bash
+node tools/evidence-pack/verify.mjs rubrist-evidence-pack.json
+```
+
+It recomputes every digest, the confusion-matrix metrics and Wilson bounds,
+and the stated limitations, and fails if any part was changed. It proves
+integrity, not authorship: packs are not signed yet. See the
+[evidence pack contract](contracts/evaluator-evidence-pack-v1.md) and
+[ADR-0017](docs/decisions/0017-evaluator-evidence-pack.md).
 
 ## Criteria and evaluator suites
 
