@@ -521,8 +521,9 @@ the [runtime architecture](docs/architecture.md).
 Once an evaluator is active, a project owner can export it as one evidence
 pack file (`GET /api/evaluator-evidence-packs/:skillVersionId`). The pack holds
 the criterion, the exact evaluator definition and execution binding, the
-calibration artifact's canonical bytes, the lifecycle events that activated it,
-and the limitations that follow from them, such as binary-only, single trial,
+calibration artifact's canonical bytes, the lifecycle event that activated it
+(including the owner's activation reason), and the limitations that follow
+from them, such as binary-only, single trial,
 and the sealed sample size. It holds no sealed items, labels, rationales,
 private ledger, endpoint URLs, or credentials, and it makes no release decision.
 
@@ -533,9 +534,12 @@ Node and no Rubrist server:
 node tools/evidence-pack/verify.mjs rubrist-evidence-pack.json
 ```
 
-It recomputes every digest, the confusion-matrix metrics and Wilson bounds,
-and the stated limitations, and fails if any part was changed. It proves
-integrity, not authorship: packs are not signed yet. An owner can also
+It recomputes the pack's digests, the confusion-matrix metrics and Wilson
+bounds, the lifecycle links, and the stated limitations. It rejects fields the
+format does not define. It detects corruption, accidental edits, and records
+that contradict each other. It does not prove authorship: packs are not signed
+yet, so someone who edits a pack and recomputes every digest can still make it
+verify. An owner can also
 download the pack from the evaluator lifecycle panel on **Human truth**. To
 produce a sample pack from a fresh SQLite install with a synthetic judge, run
 `node tools/demo/e2e-evidence-pack.mjs` (see

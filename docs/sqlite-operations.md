@@ -1,7 +1,8 @@
 # SQLite installation and recovery
 
-**TARGET:** one API instance on one host, durable local storage, and the same
-application features as PostgreSQL. **CURRENT:** SQLite is an experimental
+**TARGET:** one API instance on one host with durable local storage, for
+evaluation and demos. Since 2026-12-06 its feature set is frozen and new
+features need not reach it. **CURRENT:** SQLite is an experimental
 single-machine install for evaluation and demos, and its feature set is frozen;
 use PostgreSQL for production. `v0.4.0` is the first release that includes
 these tools and templates. Always use an image and template from the

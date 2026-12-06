@@ -100,7 +100,10 @@ evidence makes an evaluator's weaknesses easier to understand.
    uses the same project-owner session guard as calibration artifacts. The owner
    decides whom to share the pack with.
    - **Disclosed:** criterion text, rubric, prompt and output schema (needed to
-     recompute digests), plus opaque Rubrist IDs.
+     recompute digests), plus opaque Rubrist IDs. Clarified 2026-12-06: the
+     current lifecycle event is embedded verbatim because its digest covers
+     every field, so the owner's activation reason and the client's
+     idempotency keys are disclosed too.
    - **Never included:** sealed items, the private ledger, reviewer labels or
      rationales, custom endpoint URLs, credentials, or provider request IDs.
 

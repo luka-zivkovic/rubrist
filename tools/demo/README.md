@@ -36,7 +36,7 @@ node tools/demo/synthetic-judge.mjs --port 8790
 
 # 2. an empty SQLite API that trusts both the web app and the seed's origin
 mkdir -p .sqlite-dev/demo
-RUBRIST_STORAGE=sqlite RUBRIST_SQLITE_PATH=.sqlite-dev/demo/rubrist.sqlite \
+RUBRIST_STORAGE=sqlite RUBRIST_SQLITE_PATH="$PWD/.sqlite-dev/demo/rubrist.sqlite" \
 BETTER_AUTH_SECRET="$(openssl rand -base64 32)" BETTER_AUTH_URL=http://localhost:8787 \
 TRUSTED_ORIGINS=http://localhost:5173,http://127.0.0.1:8787 PORT=8787 \
 node apps/api/dist/src/index.js

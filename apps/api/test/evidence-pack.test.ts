@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { activationFixture } from "./helpers/sqlite-lifecycle-activation.js";
 import { sqliteCommand } from "../src/storage/sqlite/command-context.js";
 import { createApp } from "../src/app.js";
+import { buildEvaluatorEvidencePack, EvidencePackError } from "../src/lib/evidence-pack.js";
 import { canonicalJson, verifyEvidencePackBytes } from "../../../tools/evidence-pack/verify.mjs";
 
 // ADR-0017: an activated evaluator exports one policy-free evidence pack that
@@ -92,7 +93,7 @@ describe("evaluator evidence pack", () => {
     expect(await response.json()).toMatchObject({ code: "evidence_pack_not_activated", state: "needs_review" });
   });
 
-  it("fails verification when any part of the pack is changed, even with a recomputed pack digest", async () => {
+  it("detects corruption and internal inconsistency, even with a recomputed pack digest", async () => {
     const { f, app, login, skillVersionId, path } = await exportFixture();
     await f.runtime.evaluatorLifecycle.activate(f.actor, skillVersionId, f.activation);
     const bytes = Buffer.from(await (await app.request(path, { headers: await login("owner@example.test") })).arrayBuffer());
@@ -131,5 +132,58 @@ describe("evaluator evidence pack", () => {
     swapped.calibration.artifactDigest = `sha256:${createHash("sha256").update(swappedBytes).digest("hex")}`;
     swapped.calibration.evidenceDigest = artifact.evidenceDigest;
     expect(failedSections(reencode(swapped))).toEqual(["lifecycle"]);
+
+    // The format is closed and policy-free: an added verdict, threshold, or
+    // endpoint URL fails even with the pack digest recomputed.
+    for (const edit of [
+      (pack: any) => { pack.recommendation = "Approved for production"; },
+      (pack: any) => { pack.calibration.threshold = 0.9; },
+      (pack: any) => { pack.evaluator.endpointUrl = "https://judge.example.test/v1"; }
+    ]) {
+      const extra = structuredClone(original);
+      edit(extra);
+      expect(failedSections(reencode(extra))).toEqual(["structure"]);
+    }
+
+    // Activation required a complete regression with nothing regressed.
+    const regressed = structuredClone(original);
+    regressed.regression.regressed = 5;
+    regressed.regression.compared = 1;
+    expect(failedSections(reencode(regressed))).toEqual(["lifecycle"]);
+
+    // Export-time status, stated admissibility, and implicit execution agree.
+    const revokedStatus = structuredClone(original);
+    revokedStatus.calibration.statusAtExport.currentAdmissibility = "revoked";
+    expect(failedSections(reencode(revokedStatus))).toEqual(["calibration"]);
+    const implicit = structuredClone(original);
+    implicit.lifecycle.implicitExecutionAllowedAtExport = false;
+    expect(failedSections(reencode(implicit))).toEqual(["lifecycle"]);
+
+    // Malformed sections are reported, never thrown.
+    const hollow = structuredClone(original);
+    hollow.lifecycle = {};
+    expect(() => verifyEvidencePackBytes(reencode(hollow))).not.toThrow();
+    expect(failedSections(reencode(hollow))).toContain("structure");
+  });
+
+  it("refuses to build a pack when admissibility changes between its reads", async () => {
+    const { f, skillVersionId } = await exportFixture();
+    await f.runtime.evaluatorLifecycle.activate(f.actor, skillVersionId, f.activation);
+    const scope = { projectId: f.projectId };
+    const projection = (await f.runtime.evaluatorLifecycle.getLifecycle(scope, skillVersionId))!;
+    const artifactId = projection.currentEvent.activationEvidence!.calibrationArtifactId;
+    const input = {
+      createdAt: new Date().toISOString(),
+      producerVersion: "test",
+      projection,
+      skillVersion: (await f.runtime.repository.getSkillVersion(f.projectId, skillVersionId))!,
+      criterionVersion: (await f.runtime.repository.getCriterionVersionForSkillVersion(f.projectId, skillVersionId))!,
+      regression: await f.runtime.repository.getRegressionRunForVersion(f.projectId, skillVersionId),
+      artifact: await f.runtime.binaryCalibration.getArtifact(scope, artifactId),
+      status: await f.runtime.binaryCalibration.getArtifactStatus(scope, artifactId)
+    };
+    expect(verifyEvidencePackBytes(buildEvaluatorEvidencePack(input).bytes).ok).toBe(true);
+    const raced = { ...input, status: { ...input.status, currentAdmissibility: "revoked" as const, reasons: ["development_exposure" as never] } };
+    expect(() => buildEvaluatorEvidencePack(raced)).toThrow(EvidencePackError);
   });
 });

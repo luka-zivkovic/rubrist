@@ -122,7 +122,16 @@ export function buildEvaluatorEvidencePack(input: BuildEvidencePackInput): { pac
       regression.datasetRevisionId !== lifecycle.regressionDatasetRevisionId) {
     inconsistent("The regression run does not match the activation evidence.");
   }
+  if (regression.status !== "passed" || regression.regressed !== 0 || regression.compared !== lifecycle.regressionItemCount) {
+    inconsistent("The activating regression run did not pass every item of its revision.");
+  }
   if (status.artifactId !== artifact.artifactId) inconsistent("The artifact status names another artifact.");
+  // The lifecycle and the artifact status are separate reads. A revocation
+  // committed between them would leave the pack claiming admissibility its
+  // own status contradicts; refuse, and let the caller export again.
+  if (status.currentAdmissibility !== projection.currentCalibrationAdmissibility) {
+    inconsistent("Calibration admissibility changed while the pack was being read. Export it again.");
+  }
 
   const calibration = parseCanonicalBinaryCalibrationArtifactBytes(artifact.canonicalBytes);
   const identity = evaluatorIdentityFor(skillVersion);
@@ -135,6 +144,7 @@ export function buildEvaluatorEvidencePack(input: BuildEvidencePackInput): { pac
     criterionName: criterionVersion.name,
     criterionDefinition: criterionVersion.definition
   });
+  if (status.calibrationRunId !== calibration.calibrationRunId) inconsistent("The artifact status names another calibration run.");
   if (calibration.evidenceDigest !== artifact.evidenceDigest ||
       calibration.criterion.criterionId !== criterionVersion.criterionId ||
       calibration.criterion.criterionVersionId !== criterionVersion.id ||

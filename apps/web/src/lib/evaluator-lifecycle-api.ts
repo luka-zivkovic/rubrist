@@ -173,8 +173,13 @@ export function saveEvidencePack(pack:{bytes:Uint8Array;fileName:string}):void {
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = pack.fileName;
+  anchor.hidden = true;
+  // Some browsers cancel a download whose object URL is revoked, or whose
+  // anchor is detached, before it starts.
+  document.body.append(anchor);
   anchor.click();
-  URL.revokeObjectURL(url);
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 function projectFetch(input:string,init?:RequestInit):Promise<Response> {

@@ -61,7 +61,11 @@ candidate, revoked, or retired evaluator as activated.
 A verifier must perform every check below and fail the pack if any fails.
 `tools/evidence-pack/verify.mjs` is the reference implementation.
 
-1. **Encoding.** The bytes are canonical and `packDigest` recomputes.
+1. **Encoding and structure.** The bytes are canonical and `packDigest`
+   recomputes. The format is closed: the pack, each section in the table
+   above, the lifecycle artifact and current event, the activation evidence,
+   the export-time status, and each limitation have exactly their contract
+   fields. An added field, such as a verdict, threshold or URL, fails.
 2. **Criterion.** `criterionDigest` equals SHA-256 over canonical JSON of
    `{criterionId, criterionVersionId, criterionName, criterionDefinition}`.
 3. **Evaluator.**
@@ -90,6 +94,15 @@ A verifier must perform every check below and fail the pack if any fails.
    - The current event is `activated`, belongs to the same lifecycle, and its
      activation evidence names the embedded artifact's ID, byte digest and
      evidence digest, and the regression run.
+   - The current event belongs to the pack's project and criterion.
+   - The regression run passed with `regressed` 0 and `compared` equal to the
+     lifecycle's `regressionItemCount`, as activation requires.
+   - `implicitExecutionAllowedAtExport` is true exactly when
+     `admissibilityAtExport` is `admissible`. `implicitDenialReasonsAtExport`
+     is `calibration_revoked` for `revoked`, `calibration_status_unknown` for
+     `unknown`, and empty otherwise.
+   - `calibration.statusAtExport` names the embedded artifact and its run, and
+     its `currentAdmissibility` equals `admissibilityAtExport`.
 6. **Cross-reference.**
    - The artifact's criterion and evaluator equal the pack's: IDs, criterion
      digest, definition digest, skill digest, binding.
@@ -100,9 +113,19 @@ A verifier must perform every check below and fail the pack if any fails.
 7. **Limitations.** Each derived limitation in the next section is present
    exactly when its condition holds.
 
-Verification establishes integrity and internal consistency. It does not
-establish origin (the pack is unsigned in v1), reviewer competence, or that
-the sealed sample represents production traffic.
+Verification establishes integrity and internal consistency: it detects
+corruption, accidental edits, and records that contradict each other. Because
+v1 packs are unsigned, someone who edits a pack and recomputes every digest
+can produce a consistent forgery; only signing (an ADR-0017 follow-up) closes
+that. Some digests, such as `requestDigest`, `governedBatchDigest`, the truth
+and regression revision digests, and the ledger commitment, cover records the
+pack does not carry and cannot be recomputed from it. Verification also does
+not establish reviewer competence, or that the sealed sample represents
+production traffic.
+
+The current event is embedded verbatim because its digest covers every
+field. It therefore discloses the owner's activation reason text and the
+client's idempotency keys.
 
 ## Derived limitations
 

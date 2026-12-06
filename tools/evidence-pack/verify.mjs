@@ -18,6 +18,13 @@ import { pathToFileURL } from "node:url";
 
 export const PACK_CONTRACT = "rubrist/evaluator-evidence-pack/v1";
 const CANONICALIZATION = "rubrist-canonical-json/v1";
+const PACK_KEYS = ["calibration", "canonicalizationVersion", "contract", "createdAt", "criterion", "evaluator", "lifecycle", "limitations", "packDigest", "packId", "producer", "projectId", "regression"];
+const LIFECYCLE_KEYS = ["contentDigest", "contractVersion", "createdAt", "createdBySubjectId", "createdByUserId", "criterionId", "criterionVersionId", "developerExposureEventId",
+  "governedBatchDigest", "governedBatchId", "id", "idempotencyKey", "projectId", "promotionId", "regressionContentDigest", "regressionDatasetRevisionId", "regressionItemCount",
+  "regressionRevisionDigest", "requestDigest", "skillId", "skillVersionId", "truthContentDigest", "truthDatasetRevisionId", "truthItemCount", "truthRevisionDigest"];
+const EVENT_KEYS = ["activationBundleId", "activationEvidence", "actorRole", "actorSubjectId", "actorUserId", "contentDigest", "contractVersion", "criterionId", "id",
+  "idempotencyKey", "lifecycleId", "occurredAt", "predecessorEventDigest", "predecessorEventId", "projectId", "reason", "replacedSkillVersionId", "requestDigest",
+  "sequence", "skillVersionId", "state", "transition"];
 const IDENTITY_BASIS = "rubrist/evaluator-identity/v1";
 const WILSON_Z = decodeBits("3fff5c0331eeff84");
 
@@ -310,10 +317,46 @@ export function verifyEvidencePackBytes(bytes) {
     for (const key of ["criterion", "evaluator", "lifecycle", "regression", "calibration", "limitations"]) {
       if (!pack[key] || typeof pack[key] !== "object") throw new Error(`missing ${key}`);
     }
+    for (const key of ["artifact", "currentEvent"]) {
+      if (!pack.lifecycle[key] || typeof pack.lifecycle[key] !== "object") throw new Error(`missing lifecycle.${key}`);
+    }
+    if (!Array.isArray(pack.limitations)) throw new Error("limitations is not a list");
     return true;
   });
   if (!inner) return { ok: false, results: checks.results, pack };
+  // The format is closed: a field the contract does not name (a verdict, a
+  // threshold, an endpoint URL) fails here even with every digest recomputed.
+  checks.attempt("structure", "every section has exactly the contract's fields", () => {
+    const sections = [
+      ["pack", pack, PACK_KEYS],
+      ["producer", pack.producer, ["name", "version"]],
+      ["criterion", pack.criterion, ["criterionDigest", "criterionId", "criterionVersionId", "definition", "name"]],
+      ["evaluator", pack.evaluator, ["definition", "definitionDigest", "executionBinding", "requestedBindingDigest", "skillDigest", "skillId", "skillVersionId"]],
+      ["lifecycle", pack.lifecycle, ["admissibilityAtExport", "artifact", "currentEvent", "implicitDenialReasonsAtExport", "implicitExecutionAllowedAtExport"]],
+      ["lifecycle.artifact", pack.lifecycle.artifact, LIFECYCLE_KEYS],
+      ["lifecycle.currentEvent", pack.lifecycle.currentEvent, EVENT_KEYS],
+      ["lifecycle.currentEvent.activationEvidence", pack.lifecycle.currentEvent.activationEvidence, ["calibrationArtifactDigest", "calibrationArtifactId", "calibrationEvidenceDigest", "regressionDatasetRevisionId", "regressionRunId"]],
+      ["regression", pack.regression, ["compared", "createdAt", "datasetRevisionId", "flipped", "improved", "regressed", "runId", "status"]],
+      ["calibration", pack.calibration, ["artifactDigest", "artifactId", "canonicalBytesBase64", "evidenceDigest", "statusAtExport"]],
+      ["calibration.statusAtExport", pack.calibration.statusAtExport, ["artifactId", "artifactStatus", "calibrationRunId", "contract", "currentAdmissibility", "evaluatedAt", "reasons", "schemaVersion"]],
+      ...pack.limitations.map((entry, index) => [`limitations[${index}]`, entry, ["code", "statement"]])
+    ];
+    for (const [name, value, keys] of sections) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`${name} is not an object`);
+      const actual = Object.keys(value).sort(compareCodeUnits);
+      if (canonicalJson(actual) !== canonicalJson([...keys].sort(compareCodeUnits))) throw new Error(`${name} has fields ${actual.join(", ")}`);
+    }
+  });
 
+  try {
+    return verifySections(checks, pack);
+  } catch (error) {
+    checks.check("structure", "verifier could read every section", false, error?.message ?? String(error));
+    return { ok: false, results: checks.results, pack };
+  }
+}
+
+function verifySections(checks, pack) {
   const C = "criterion";
   const criterion = pack.criterion;
   checks.check(C, "criterionDigest recomputes from the criterion text", digestOf({
@@ -339,14 +382,15 @@ export function verifyEvidencePackBytes(bytes) {
   let artifact;
   if (artifactBytes) {
     checks.check(K, "artifactDigest matches the embedded bytes", sha256(artifactBytes) === calibration.artifactDigest);
-    const artifactText = artifactBytes.toString("utf8");
-    artifact = checks.attempt(K, "embedded artifact is JSON", () => JSON.parse(artifactText));
+    const artifactText = checks.attempt(K, "embedded artifact is UTF-8", () => new TextDecoder("utf-8", { fatal: true }).decode(artifactBytes));
+    artifact = artifactText === undefined ? undefined : checks.attempt(K, "embedded artifact is JSON", () => JSON.parse(artifactText));
     if (artifact) {
       checks.check(K, "embedded artifact is exact canonical JSON", canonicalJson(artifact) === artifactText);
       checks.check(K, "artifact ID and evidence digest match the pack", artifact.artifactId === calibration.artifactId && artifact.evidenceDigest === calibration.evidenceDigest);
       checks.attempt(K, "artifact arithmetic is well-formed", () => verifyCalibrationArtifact(checks, artifact));
       const status = calibration.statusAtExport;
-      checks.check(K, "export-time status names this artifact and its status", status?.artifactId === artifact.artifactId && status?.artifactStatus === artifact.status);
+      checks.check(K, "export-time status names this artifact, its run, and its status", status?.artifactId === artifact.artifactId && status?.calibrationRunId === artifact.calibrationRunId && status?.artifactStatus === artifact.status);
+      checks.check(K, "export-time status agrees with the admissibility the pack states", status?.currentAdmissibility === pack.lifecycle.admissibilityAtExport);
     }
   }
 
@@ -366,8 +410,13 @@ export function verifyEvidencePackBytes(bytes) {
   const activation = event.activationEvidence;
   checks.check(L, "activation names the embedded calibration artifact", activation?.calibrationArtifactId === calibration.artifactId && activation?.calibrationArtifactDigest === calibration.artifactDigest && activation?.calibrationEvidenceDigest === calibration.evidenceDigest);
   checks.check(L, "activation names the regression run on the lifecycle's regression revision", activation?.regressionRunId === pack.regression.runId && activation?.regressionDatasetRevisionId === lc.regressionDatasetRevisionId && pack.regression.datasetRevisionId === lc.regressionDatasetRevisionId);
-  checks.check(L, "regression run passed", pack.regression.status === "passed");
+  checks.check(L, "regression run passed every item with no regression", pack.regression.status === "passed" && pack.regression.regressed === 0 && pack.regression.compared === lc.regressionItemCount);
   checks.check(L, "lifecycle names this criterion and evaluator version", lc.criterionId === criterion.criterionId && lc.criterionVersionId === criterion.criterionVersionId && lc.skillVersionId === evaluator.skillVersionId && lc.skillId === evaluator.skillId && lc.projectId === pack.projectId);
+  checks.check(L, "current event belongs to this project and criterion", event.projectId === pack.projectId && event.criterionId === criterion.criterionId);
+  const admissibility = lifecycle.admissibilityAtExport;
+  const expectedReasons = admissibility === "revoked" ? ["calibration_revoked"] : admissibility === "unknown" ? ["calibration_status_unknown"] : [];
+  checks.check(L, "implicit execution at export follows from the activation and admissibility", ["admissible", "revoked", "unknown"].includes(admissibility) &&
+    lifecycle.implicitExecutionAllowedAtExport === (admissibility === "admissible") && sameJson(lifecycle.implicitDenialReasonsAtExport, expectedReasons));
 
   const X = "cross-reference";
   if (artifact) {
@@ -430,7 +479,8 @@ export function renderReport(result) {
   }
   lines.push("");
   lines.push("What this verification does not establish:");
-  lines.push("  - Origin: v1 packs are unsigned, so this proves consistency, not which Rubrist deployment produced the file.");
+  lines.push("  - Origin: v1 packs are unsigned. This catches corruption, careless edits, and contradictions, but someone who edits");
+  lines.push("    the pack and recomputes every digest can still make it verify, and it cannot show which deployment produced it.");
   lines.push("  - Reviewer competence, or that the sealed sample represents production traffic.");
   lines.push("  - Anything about release readiness: the pack is policy-free and sets no threshold.");
   return lines.join("\n");
