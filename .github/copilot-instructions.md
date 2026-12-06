@@ -28,20 +28,24 @@ can describe CURRENT behavior but cannot override TARGET scope.
 - Rubrist does not own release thresholds, promote/block decisions, rollouts
   or overrides. Semantic clustering is deferred.
 
-## SQLite milestone scope
+## SQLite scope (frozen, experimental)
 
-Read `docs/sqlite-deployment-plan.md` and the changed milestone's validation
-record. Judge the declared milestone, not unfinished later milestones. Flag
-false parity/completion claims or silent weakening of guarantees. Explicit
-unavailable responses for unported workflows are intentional at intermediate
-checkpoints. Proposed ADR-0016 is not permission to change evidence contracts.
-Use synthetic data; the pilot data work is paused.
+CURRENT, decided 2026-12-06: the SQLite installation is frozen as an
+experimental single-machine install for evaluation and demos. No new SQLite
+parity milestones. PostgreSQL is the supported production backend. Read
+`docs/sqlite-deployment-plan.md` for its history. Flag false parity or
+completion claims and silent weakening of guarantees on either backend.
+Proposed ADR-0016 is not permission to change evidence contracts. Use
+synthetic data; the pilot data work is paused.
 
 ## Validation
 
 Check that tests cover the changed behavior and meaningful failure/race paths.
-For shared auth/storage changes, require relevant SQLite and PostgreSQL
-coverage; skipped PG tests do not prove PG compatibility. Follow the repository
+Storage changes need coverage on the backend they change; a new feature does
+not need tests on both backends. Changes to PostgreSQL migrations, auth, or
+credential storage still need PostgreSQL coverage, and skipped PG tests do not
+prove PG compatibility. Do not ask for new SQLite coverage unless the diff
+changes SQLite code. Follow the repository
 batch checks (typecheck, tests, applicable database tests, build, contracts and
 repository-boundary guards). Do not claim a command ran based on an assertion
 in the PR description. Copilot findings supplement tests and independent review

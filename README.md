@@ -147,8 +147,9 @@ backend selection and Node 24.15+. The [specialist SQLite repositories](docs/sql
 Analyze, governed truth, calibration, evaluator lifecycle and measurement.
 The two [installation templates and recovery tools](docs/sqlite-operations.md)
 are implemented; [release qualification](docs/sqlite/milestone-6.md) records
-parity checks, failure recovery and measured operating limits. These changes
-are unreleased until the milestone PR stack and release workflow complete.
+parity checks, failure recovery and measured operating limits. SQLite is an
+experimental single-machine install for evaluation and demos, and its feature
+set is frozen; use PostgreSQL for production.
 
 ### d. Zero-infrastructure demo mode
 
