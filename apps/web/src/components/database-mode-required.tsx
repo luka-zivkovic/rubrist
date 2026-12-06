@@ -25,7 +25,7 @@ export function DatabaseModeRequired({
             </div>
             <p className="mt-1 text-[12.5px] leading-[1.6] text-ink-3">
               This workflow must save reviewer identity, project membership, and evidence history.
-              The in-memory demo cannot preserve those records. Configure Postgres and sign in to use it.
+              The in-memory demo cannot preserve those records. Run Rubrist with a database (SQLite for one machine, or Postgres) and sign in to use it.
             </p>
             <p className="mt-2 text-[11.5px] leading-[1.55] text-ink-3">{demoAlternative}</p>
           </div>

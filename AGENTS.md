@@ -46,7 +46,19 @@ The repository may contain uncommitted work from coordinated batches. Preserve
 unrelated changes, inspect diffs before editing, and never treat an uncommitted
 document as accepted merely because it exists.
 
-## SQLite milestone pull requests
+## SQLite backend status
+
+CURRENT, decided 2026-12-06: SQLite is frozen as an experimental
+single-machine install for evaluation and demos. PostgreSQL is the supported
+production backend. Do not start new SQLite parity work. Fix SQLite bugs that
+block the documented demo or the governed workflow it shows. New features need
+tests on the backend they are built against, not on both; PostgreSQL
+migrations, auth, and credential storage still need PostgreSQL coverage.
+
+## SQLite milestone pull requests (historical)
+
+The milestone workflow below is complete and kept for history. It authorizes
+nothing new.
 
 After each authorized SQLite deployment milestone passes its checks and
 independent audit, commit it, push its milestone branch to `origin`, and open

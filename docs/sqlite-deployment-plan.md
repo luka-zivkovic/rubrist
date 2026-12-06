@@ -2,7 +2,13 @@
 
 Prepared on 2026-10-04 for implementation in a separate session.
 
-Status: Milestones 0–6 implemented and locally qualified; stacked PR CI/Copilot review and merging remain pending (2026-10-06). The
+Status (2026-12-06): frozen. Milestones 0–6 merged to `main`. SQLite ships as
+an experimental single-machine install for evaluation and demos; PostgreSQL
+is the supported production backend. No further parity milestones are
+planned, and new features need tests only on the backend they target (see
+`AGENTS.md`). The rest of this document is the original plan.
+
+Original status: Milestones 0–6 implemented and locally qualified; stacked PR CI/Copilot review and merging remain pending (2026-10-06). The
 user agreed to two fixed deployment options for the same application. Isolated
 integrity/recovery prototypes, persistent accounts, native evaluations, ordinary
 workflows and specialist repositories are implemented; installation/release

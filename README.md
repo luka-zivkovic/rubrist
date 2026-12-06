@@ -49,15 +49,17 @@ skill folders; see the [agent setup guide](docs/agent-setup.md).
 
 You need Docker Engine with Compose v2. This uses the release-owned bundle in
 [`deploy/self-host/compose.yaml`](deploy/self-host/compose.yaml) and the
-images published on GHCR. `v0.3.0` is the first release under the Rubrist
-name. Create a clean database: the renamed baseline is incompatible with
-Coeval `v0.2.0`; do not reuse its database volume or environment file.
+images published on GHCR. `v0.4.0` adds the experimental SQLite template,
+the `/ready` route and evaluator evidence packs. Create a clean database: the
+PostgreSQL baseline changed since `v0.3.0`, and the renamed baseline is
+incompatible with Coeval `v0.2.0`; do not reuse an older database volume or
+environment file.
 
 ```bash
 mkdir rubrist && cd rubrist
-curl -fsSLO https://raw.githubusercontent.com/luka-zivkovic/rubrist/v0.3.0/deploy/self-host/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/luka-zivkovic/rubrist/v0.4.0/deploy/self-host/compose.yaml
 cat > .env <<EOF
-RUBRIST_VERSION=0.3.0
+RUBRIST_VERSION=0.4.0
 RUBRIST_POSTGRES_PASSWORD=$(openssl rand -hex 24)
 RUBRIST_AUTH_SECRET=$(openssl rand -base64 32)
 RUBRIST_PUBLIC_URL=http://localhost:8081
@@ -147,8 +149,9 @@ backend selection and Node 24.15+. The [specialist SQLite repositories](docs/sql
 Analyze, governed truth, calibration, evaluator lifecycle and measurement.
 The two [installation templates and recovery tools](docs/sqlite-operations.md)
 are implemented; [release qualification](docs/sqlite/milestone-6.md) records
-parity checks, failure recovery and measured operating limits. These changes
-are unreleased until the milestone PR stack and release workflow complete.
+parity checks, failure recovery and measured operating limits. SQLite is an
+experimental single-machine install for evaluation and demos, and its feature
+set is frozen; use PostgreSQL for production.
 
 ### d. Zero-infrastructure demo mode
 
@@ -512,6 +515,37 @@ artifact or Rubrist status, and it has no access to the private ledger.
 See the [binary-calibration contract](contracts/binary-calibration-v1.md),
 [ADR-0009](docs/decisions/0009-binary-calibration-artifact-contract.md), and
 the [runtime architecture](docs/architecture.md).
+
+## Evaluator evidence packs
+
+Once an evaluator is active, a project owner can export it as one evidence
+pack file (`GET /api/evaluator-evidence-packs/:skillVersionId`). The pack holds
+the criterion, the exact evaluator definition and execution binding, the
+calibration artifact's canonical bytes, the lifecycle event that activated it
+(including the owner's activation reason), and the limitations that follow
+from them, such as binary-only, single trial,
+and the sealed sample size. It holds no sealed items, labels, rationales,
+private ledger, endpoint URLs, or credentials, and it makes no release decision.
+
+Anyone can check a pack offline with the standalone verifier, which needs only
+Node and no Rubrist server:
+
+```bash
+node tools/evidence-pack/verify.mjs rubrist-evidence-pack.json
+```
+
+It recomputes the pack's digests, the confusion-matrix metrics and Wilson
+bounds, the lifecycle links, and the stated limitations. It rejects fields the
+format does not define. It detects corruption, accidental edits, and records
+that contradict each other. It does not prove authorship: packs are not signed
+yet, so someone who edits a pack and recomputes every digest can still make it
+verify. An owner can also
+download the pack from the evaluator lifecycle panel on **Human truth**. To
+produce a sample pack from a fresh SQLite install with a synthetic judge, run
+`node tools/demo/e2e-evidence-pack.mjs` (see
+[`tools/demo/README.md`](tools/demo/README.md)). See the
+[evidence pack contract](contracts/evaluator-evidence-pack-v1.md) and
+[ADR-0017](docs/decisions/0017-evaluator-evidence-pack.md).
 
 ## Criteria and evaluator suites
 

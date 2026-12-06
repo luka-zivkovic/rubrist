@@ -11,6 +11,9 @@ COPY apps ./apps
 COPY tools/mcp ./tools/mcp
 COPY tools/storage ./tools/storage
 COPY tools/self-host ./tools/self-host
+# Build stage only: apps/api/test/evidence-pack.test.ts imports the offline
+# verifier, and `pnpm build` type-checks the API's tests.
+COPY tools/evidence-pack ./tools/evidence-pack
 COPY deploy/self-host ./deploy/self-host
 
 RUN pnpm install --frozen-lockfile

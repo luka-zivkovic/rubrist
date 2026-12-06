@@ -163,6 +163,14 @@ a complete passed retained regression run, and currently admissible sealed
 calibration evidence. Revocation appends needs-review and immediately removes
 implicit eligibility even if a legacy version status says approved.
 
+An owner can export an activated evaluator as one
+`rubrist/evaluator-evidence-pack/v1` file under accepted
+[ADR-0017](docs/decisions/0017-evaluator-evidence-pack.md): the criterion, the
+exact evaluator definition and binding, the calibration artifact's canonical
+bytes, the activating lifecycle evidence, and derived limitations. A standalone
+verifier recomputes it offline. The pack proves integrity, not authorship, and
+carries no policy or release decision.
+
 Rubrist now exposes the integrated, digest-bound component measurement view for
 coding completion, named taxonomy coverage and churn, governed reviewer
 disagreement, aggregate binary-calibration error direction and coverage, and

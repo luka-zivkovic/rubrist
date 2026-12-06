@@ -5,6 +5,10 @@
 - **TARGET:** a Rubrist release is an exact semantic version published as
   `ghcr.io/luka-zivkovic/rubrist-{api,web}:X.Y.Z`, plus matching generic
   single-host and Coolify Compose bundles.
+- **CURRENT:** `v0.4.0` is the first release that serves `/ready`, ships the
+  experimental SQLite template and tools, and exports evaluator evidence packs
+  ([ADR-0017](decisions/0017-evaluator-evidence-pack.md)). Its PostgreSQL
+  baseline changed since `v0.3.0`: install it into a clean instance.
 - **CURRENT:** `v0.3.0` is the first release published under the Rubrist name,
   with `rubrist-api` and `rubrist-web` images and `RUBRIST_*` variables.
   The workflow builds both architectures, boots the published bundle, and
@@ -21,15 +25,16 @@
   the nginx `web` service through TLS, and keeps the API and Postgres private.
 - **CURRENT:** always use the Compose templates from the release tag that
   matches `RUBRIST_VERSION`, never from `main`. The templates on `main` check
-  the API's `/ready` route, which requires the first release that serves it;
-  no such release is published yet. The legacy `0.3.0` image has only
-  `/health`: install or update it with the templates from the `v0.3.0` tag.
+  the API's `/ready` route, which `v0.4.0` and later serve. The legacy `0.3.0`
+  image has only `/health`: install or update it with the templates from the
+  `v0.3.0` tag.
 
 ## SQLite installation
 
-**CURRENT:** SQLite installation and recovery tooling is implemented;
-[release qualification](sqlite/milestone-6.md) records its pending review and
-release status. It has not been released by this work. See
+**CURRENT:** SQLite installation and recovery tooling ships from `v0.4.0` as an
+experimental single-machine install for evaluation and demos; use PostgreSQL
+for production. [Release qualification](sqlite/milestone-6.md) records its
+parity checks and operating limits. See
 [SQLite installation and recovery](sqlite-operations.md) for the separate
 SQLite template, installer, readiness, backup/restore and forward-only upgrade
 contract. The existing trustctl distribution remains PostgreSQL-only. The

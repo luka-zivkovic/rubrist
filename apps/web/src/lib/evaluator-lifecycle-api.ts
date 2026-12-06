@@ -149,6 +149,39 @@ async function result<T>(response:Response,schema:{parse(value:unknown):T},fallb
   return schema.parse(body?.result);
 }
 
+/**
+ * The activated evaluator's evidence pack (ADR-0017), as the exact bytes the
+ * server sent: owner-only, and only for an active version. The file name and
+ * pack digest come from the response headers.
+ */
+export async function fetchEvaluatorEvidencePack(skillVersionId:string):Promise<{bytes:Uint8Array;fileName:string;packDigest:string|null}> {
+  const response = await projectFetch(`${API_BASE}/api/evaluator-evidence-packs/${encodeURIComponent(skillVersionId)}`);
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as {error?:unknown;code?:unknown}|null;
+    throw responseError(response,body,"Evidence pack request failed");
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const fileName = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `rubrist-evidence-pack-${skillVersionId}.json`;
+  return { bytes, fileName, packDigest: response.headers.get("x-rubrist-pack-digest") };
+}
+
+/** Save the pack's exact bytes; re-serializing would break its digest. */
+export function saveEvidencePack(pack:{bytes:Uint8Array;fileName:string}):void {
+  const blob = new Blob([Uint8Array.from(pack.bytes).buffer],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = pack.fileName;
+  anchor.hidden = true;
+  // Some browsers cancel a download whose object URL is revoked, or whose
+  // anchor is detached, before it starts.
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 function projectFetch(input:string,init?:RequestInit):Promise<Response> {
   const headers = new Headers(init?.headers);
   try {

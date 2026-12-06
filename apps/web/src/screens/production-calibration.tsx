@@ -78,7 +78,7 @@ export function ProductionCalibrationScreen() {
         eyebrow="Production calibration · demo mode"
         title="Production calibration previews need a signed-in project."
         description="Readings are computed for one project membership and returned to that session, and stored records belong to that project."
-        demoAlternative="The demo has no project session to scope a ledger or stored records to. Configure Postgres and sign in to read production decisions."
+        demoAlternative="The demo has no project session to scope a ledger or stored records to. Run Rubrist with a database (SQLite or Postgres) and sign in to read production decisions."
       />
     );
   }
