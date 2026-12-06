@@ -18,7 +18,8 @@ import {
   Layers3,
   ShieldCheck,
   Microscope,
-  Activity
+  Activity,
+  Gauge
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { NewProjectModal } from "@/components/project-create";
@@ -35,6 +36,8 @@ interface WorkspaceNavItem {
   to: string;
   label: string;
   icon: typeof LayoutDashboard;
+  // An in-page section of `to`; the entry is current only at that hash.
+  hash?: string;
   withBadge?: boolean;
 }
 
@@ -43,27 +46,32 @@ interface WorkspaceNavGroup {
   items: WorkspaceNavItem[];
 }
 
-// One inventory for both evidence sources. These groups describe destinations,
-// not evidence validity or completion of the evaluator lifecycle.
+// One inventory for both evidence sources. The governed lifecycle leads, in the
+// order a person follows it; ungoverned destinations sit together after the
+// evaluator and evidence groups. Labels describe destinations, not evidence
+// validity or completion of the evaluator lifecycle.
 function workspaceNavigation(bench: boolean): WorkspaceNavGroup[] {
   return [
     { label: "Start", items: [{ to: "/", label: "Overview", icon: LayoutDashboard }] },
-    { label: "Evidence & review", items: [
-      ...(!bench ? [{ to: "/traces", label: "Live traces", icon: ListChecks }] : []),
-      { to: "/datasets", label: bench ? "Examples & runs" : "Saved datasets", icon: Database },
-      { to: "/exceptions", label: "Review queue · ungoverned", icon: Flag, withBadge: true },
-      { to: "/review-queues", label: "Saved review queues · ungoverned", icon: Inbox }
+    { label: "Governed lifecycle", items: [
+      { to: "/analyze", label: "Analyze · find failures", icon: Microscope },
+      { to: "/human-truth", label: "Human truth · governed", icon: ShieldCheck },
+      // Sealed calibration has no route of its own: it runs on frozen sealed
+      // batches, so this entry opens their section of Human truth.
+      { to: "/human-truth", hash: "#review-batches", label: "Calibration · sealed batches", icon: Gauge }
     ] },
     { label: "Evaluator work", items: [
       { to: "/criteria", label: "Criteria", icon: Layers3 },
       { to: "/skill", label: "Evaluator", icon: FileCog },
       { to: "/golden", label: "Golden set", icon: Star }
     ] },
-    { label: "Governed lifecycle", items: [
-      { to: "/analyze", label: "Analyze · find failures", icon: Microscope },
-      { to: "/human-truth", label: "Human truth · governed", icon: ShieldCheck }
+    { label: "Evidence", items: [
+      ...(!bench ? [{ to: "/traces", label: "Live traces", icon: ListChecks }] : []),
+      { to: "/datasets", label: bench ? "Examples & runs" : "Saved datasets", icon: Database }
     ] },
-    { label: "Ungoverned diagnostics", items: [
+    { label: "Ungoverned review & diagnostics", items: [
+      { to: "/exceptions", label: "Review queue · ungoverned", icon: Flag, withBadge: true },
+      { to: "/review-queues", label: "Saved review queues · ungoverned", icon: Inbox },
       { to: "/reliability", label: "Reliability signals", icon: Scale },
       { to: "/production-calibration", label: "Production calibration", icon: Activity }
     ] },
@@ -96,6 +104,10 @@ export function Sidebar({
   const navGroups = workspaceNavigation(bench);
   const routeActivePath = routeMetadata(location.pathname, location.search, bench).activePath;
   const activePath = routeActivePath === "/traces" && bench ? "/datasets" : routeActivePath;
+  // A route with a section entry highlights that entry only at its hash, so
+  // exactly one entry is current.
+  const activeHash = navGroups.some((group) => group.items.some((item) =>
+    item.to === activePath && item.hash === location.hash)) ? location.hash : "";
   const { theme, setTheme } = useTheme();
   const session = useSession();
   const userName = session.data?.user?.name ?? "Operator";
@@ -134,9 +146,9 @@ export function Sidebar({
               const showBadge = item.withBadge && exceptionsCount > 0;
               return (
                 <NavItem
-                  key={item.to}
-                  to={criterionHref(item.to)}
-                  activePath={activePath}
+                  key={`${item.to}${item.hash ?? ""}`}
+                  to={`${criterionHref(item.to)}${item.hash ?? ""}`}
+                  active={item.to === activePath && (item.hash ?? "") === activeHash}
                   icon={<item.icon className="h-3.5 w-3.5" />}
                   label={item.label}
                   {...(showBadge ? { badge: exceptionsCount, badgeSignal: true } : {})}
@@ -315,7 +327,7 @@ function NavSection({ label, children }: { label: string; children: React.ReactN
 }
 
 interface NavItemProps {
-  activePath: string;
+  active: boolean;
   to: string;
   icon: React.ReactNode;
   label: string;
@@ -324,8 +336,7 @@ interface NavItemProps {
   onNavigate?: (() => void) | undefined;
 }
 
-function NavItem({ to, icon, label, badge, badgeSignal, onNavigate, activePath }: NavItemProps) {
-  const isActive = activePath === to.split("?")[0];
+function NavItem({ to, icon, label, badge, badgeSignal, onNavigate, active: isActive }: NavItemProps) {
   return (
     <Link to={to} aria-current={isActive ? "page" : undefined} className="block" onClick={onNavigate}>
         <div

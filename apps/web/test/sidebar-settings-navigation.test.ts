@@ -63,11 +63,51 @@ describe("single workspace navigation", () => {
       expect(doc.body.textContent).not.toMatch(/Workspace display|Guided|Technical|Summary|1 · Define/);
       expect(doc.body.textContent).toContain("Human truth · governed");
       expect(doc.body.textContent).toContain("Saved review queues · ungoverned");
-      expect(doc.body.textContent).toContain("Ungoverned diagnostics");
+      expect(doc.body.textContent).toContain("Ungoverned review & diagnostics");
     } finally {
       vi.unstubAllGlobals();
       dom.window.close();
     }
+  });
+
+  it.each([false, true])("leads with the governed lifecycle and groups ungoverned entries after it (bench=%s)", (bench) => {
+    const doc = new JSDOM(renderSidebar(bench)).window.document;
+    const groups = [...doc.querySelectorAll("nav > div")].map((group) => ({
+      label: group.querySelector("span")?.textContent,
+      items: [...group.querySelectorAll("a")].map((link) => link.textContent)
+    }));
+    expect(groups.map((group) => group.label)).toEqual([
+      "Start", "Governed lifecycle", "Evaluator work", "Evidence", "Ungoverned review & diagnostics", "Setup"
+    ]);
+    expect(groups[1]!.items).toEqual(["Analyze · find failures", "Human truth · governed", "Calibration · sealed batches"]);
+    expect(groups[4]!.items).toEqual([
+      "Review queue · ungoverned3", "Saved review queues · ungoverned", "Reliability signals", "Production calibration"
+    ]);
+    const ungoverned = groups.flatMap((group, index) => group.items.filter((item) => /ungoverned/i.test(item ?? "")).map(() => index));
+    expect(new Set(ungoverned)).toEqual(new Set([4]));
+  });
+
+  it.each([false, true])("gives every linked route exactly one entry plus the calibration section (bench=%s)", (bench) => {
+    const doc = new JSDOM(renderSidebar(bench)).window.document;
+    const hrefs = [...doc.querySelectorAll("nav a")].map((link) => link.getAttribute("href")!);
+    const routes = hrefs.filter((href) => !href.includes("#")).map((href) => href.split("?")[0]);
+    expect(routes).toEqual([
+      "/", "/analyze", "/human-truth", "/criteria", "/skill", "/golden",
+      ...(bench ? [] : ["/traces"]), "/datasets",
+      "/exceptions", "/review-queues", "/reliability", "/production-calibration", "/integrations", "/settings"
+    ]);
+    expect(hrefs.filter((href) => href.includes("#"))).toEqual(["/human-truth?criterionId=criterion_one#review-batches"]);
+  });
+
+  it.each([
+    ["/human-truth?criterionId=criterion_one", "Human truth · governed"],
+    ["/human-truth?criterionId=criterion_one#review-batches", "Calibration · sealed batches"],
+    ["/human-truth/new/batch?criterionId=criterion_one", "Human truth · governed"]
+  ])("highlights one Human truth entry at %s", (path, label) => {
+    const doc = new JSDOM(renderSidebar(false, path)).window.document;
+    const active = doc.querySelectorAll('a[aria-current="page"]');
+    expect(active).toHaveLength(1);
+    expect(active[0]?.textContent).toBe(label);
   });
 
   it.each([false, true])("highlights saved session details directly (bench=%s)", (bench) => {
