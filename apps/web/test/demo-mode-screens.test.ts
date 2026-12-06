@@ -26,7 +26,8 @@ const Element = ({ children, ...props }: { children?: unknown }) =>
 vi.mock("react-router-dom", () => ({
   Link: ({ children, to }: { children?: unknown; to: string }) =>
     createElement("a", { href: to }, children as never),
-  useNavigate: () => vi.fn()
+  useNavigate: () => vi.fn(),
+  useLocation: () => ({ pathname: "/", search: "", hash: "", state: null, key: "default" })
 }));
 vi.mock("@/components/ui/button", () => ({ Button: Element }));
 vi.mock("@/components/ui/card", () => ({

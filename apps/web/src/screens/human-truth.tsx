@@ -11,6 +11,7 @@ import { useAppMode } from "@/lib/app-mode";
 import { useCriterion } from "@/lib/criterion-context";
 import { useDashboard } from "@/lib/dashboard-context";
 import { humanTruthNextStep, humanTruthNextStepHref } from "../lib/human-truth-journey.js";
+import { useScrollToHash } from "../lib/scroll-to-hash.js";
 import {
   fetchGovernedBatches,
   fetchGovernedInstructions,
@@ -76,6 +77,9 @@ function PersistentHumanTruthScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+  // Calibration and "Manage current batch" link to #review-batches, below
+  // content that only takes its height once loaded.
+  useScrollToHash(!loading);
 
   async function transition(batch: GovernedBatchSummary, action: Parameters<typeof transitionGovernedBatch>[1]) {
     if (batch.stateVersion === null) {
