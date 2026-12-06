@@ -103,6 +103,7 @@ import {
 import { registerSkillAdministrationRoutes } from "./routes/skill-administration.js";
 import { registerTraceTestAdministrationRoutes } from "./routes/trace-test-administration.js";
 import { registerTraceLinkRoutes } from "./routes/trace-links.js";
+import { createEvidencePackRouter } from "./evidence-pack/routes.js";
 import { registerV1AgentAdministrationRoutes } from "./routes/v1-agent-administration.js";
 import { registerV1EvaluationAdministrationRoutes } from "./routes/v1-evaluation-administration.js";
 import { bindingResolutionServices, type BindingResolutionServices } from "./lib/binding-resolution.js";
@@ -752,6 +753,15 @@ export function createApp(repository: RubristRepository = new DemoRepository(), 
         timeScope: "new"
       }, { retryLimit: 5, retryBackoff: true });
     } : undefined
+  }));
+  // ADR-0017: one owner-only, policy-free export of an activated evaluator's evidence.
+  app.route("/api/evaluator-evidence-packs", createEvidencePackRouter({
+    repository,
+    lifecycle: evaluatorLifecycleRepository,
+    calibration: binaryCalibrationRepository,
+    databaseMode: persistent,
+    requestIdentity: binaryCalibrationIdentity,
+    resolveProjectRole: resolveBinaryCalibrationRole
   }));
   app.route("/api/analysis-measurements", createAnalysisMeasurementRouter({
     repository: analysisMeasurementRepository,
