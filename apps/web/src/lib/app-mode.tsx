@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
 export interface AppMode {
-  /** True when the API has Better Auth mounted (Postgres configured). */
+  /** True when the API has Better Auth mounted (a SQLite or Postgres database is configured). */
   authEnabled: boolean;
   /** True when the API is running on in-memory demo fixtures (no auth, no persistence). */
   demoMode: boolean;
